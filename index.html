@@ -35,401 +35,2322 @@
   addEventListener('orientationchange', fit);
 })();
 </script>
-<title>Kubelo: Cube Solver &amp; Timer</title>
-<meta name="description" content="Solve in the app or connect a smart cube. Compete in weekly leagues and Today&#39;s cube, or duel a friend. Scan your cube to see every move. Free, no ads.">
+<link rel="preload" href="site/fonts/schibsted-grotesk-600.woff2" as="font" type="font/woff2" crossorigin>
+<title>Kubelo – From your first solve to your fastest</title>
+<meta name="description" content="Solve on the screen, scan your real cube, or connect a GAN smart cube. Free. No account. No ads.">
+<meta name="theme-color" content="#030714">
+<link rel="canonical" href="https://kubelo.app/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Kubelo: Cube Solver &amp; Timer">
-<meta property="og:description" content="Solve in the app or connect a smart cube. Compete in weekly leagues and Today&#39;s cube, or duel a friend. Scan your cube to see every move. Free, no ads.">
-<meta property="og:image" content="https://kubelo.app/site/og.jpg?v=4">
+<meta property="og:site_name" content="Kubelo">
+<meta property="og:url" content="https://kubelo.app/">
+<meta property="og:title" content="Kubelo – From your first solve to your fastest">
+<meta property="og:description" content="Solve on the screen, scan your real cube, or connect a GAN smart cube. Free. No account. No ads.">
+<meta property="og:image" content="https://kubelo.app/site/og-kubelo.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Kubelo icon and name, next to a hand holding up a real, scrambled cube.">
+<meta property="og:image:alt" content="A scrambled cube over the sea at night, next to the Kubelo name and the words “From your first solve to your fastest.”">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://kubelo.app/">
-<meta name="theme-color" content="#000618">
+<meta name="twitter:title" content="Kubelo – From your first solve to your fastest">
+<meta name="twitter:description" content="Solve on the screen, scan your real cube, or connect a GAN smart cube. Free. No account. No ads.">
+<meta name="twitter:image" content="https://kubelo.app/site/og-kubelo.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Kubelo","url":"https://kubelo.app/","applicationCategory":"GameApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Tore Meling"},"description":"Solve a 3D cube on the screen, scan your real cube with the camera, or connect a GAN smart cube. Free, no account, no ads."}
+</script>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="site/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="site/favicon-32.png">
 <link rel="apple-touch-icon" href="site/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="site/fonts/schibsted-grotesk-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="site/fonts/schibsted-grotesk-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="site/hand-natt-800.webp" as="image" media="(max-width: 899.98px), (pointer: coarse) and (max-aspect-ratio: 999/1000), (pointer: none) and (max-aspect-ratio: 999/1000)">
-<link rel="preload" href="site/hand-natt-1600.webp" as="image" media="(min-width: 900px) and (pointer: fine), (min-width: 900px) and (min-aspect-ratio: 1/1)">
-<link rel="preload" href="site/sky-night-l.webp" as="image">
 <style>
-/* Kubelo, kubelo.app, round 22, direction B «Your own cube» (the night, B v2; Tore chose it on 14.11.2026).
-   Real things first: the page opens on a real hand with a real cube, and the camera's frame finds it. In Scan the camera's picture is the sky
-   (docs/design/boka.md), so here the photo is the sky of the first screen, and the words stand on the water under it.
-   One place, the sea at night: deep navy with fine stars over the dark sea. The photo is graded into that night and lets go into the sky and the
-   sea at its edges, so the name stands among the stars. The cube keeps its own colours. No shadows, no patches, no boxes behind the words.
-   Buttons are outlines in every state.
-   The page is laid out by its own width (@container kl), never the window's, and vw and svh are divided by --kz: on a phone in «Desktop site»
-   the window is 980 px wide, and the bit in <head> zooms the page back to the phone's width (build/pc-modus-bit.js). */
-@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(site/fonts/schibsted-grotesk-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(site/fonts/schibsted-grotesk-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{color-scheme:dark;--ink:#f3f1ec;--soft:#e2e0da;--muted:#c3c6cd;--line:rgba(243,241,236,.72);--hair:rgba(243,241,236,.22);--deep:#051b27}
-*,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html,body{margin:0;background:var(--deep);color:var(--ink)}
-body{font-family:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-weight:500;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent}
-/* --kz: the zoom from the bit in <head> (1 without). --vw and --svh are one hundredth of the page's own width and height. */
-.kl{--vw:calc(1vw / var(--kz,1));--svh:calc(1svh / var(--kz,1));--pad:20px;--bar:56px;position:relative;container-type:inline-size;container-name:kl}
-h1,h2,p,ol,ul,figure{margin:0;padding:0}
-a{color:var(--ink);text-decoration:none}
-a:focus-visible,.grab:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:8px}
-img,canvas,svg,video{display:block}
-img[data-src]{opacity:0}
-svg.ic{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.num{font-variant-numeric:tabular-nums}
-.num .sep{font-variant-numeric:normal;font-feature-settings:"tnum" 0}
-
-/* ---------- Google Play: the closed test until the app is out for everyone. Then data-play="open" on .kl (one line): the badge stands where «Become a tester» was. ---------- */
-.kl[data-play="closed"] .play-open{display:none!important}
-.kl:not([data-play="closed"]) .play-closed{display:none!important}
-.badge{display:inline-flex;align-items:center}
-.badge img{height:64px;width:auto;margin:0 -10px}
-
-/* ---------- the name ---------- */
-.top{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;height:var(--bar);padding:0 var(--pad)}
-.brand{display:inline-flex;align-items:center;gap:12px;min-height:44px}
-.brand img{width:40px;height:40px}
-.wm{font-weight:500;font-size:1rem;letter-spacing:.22em;margin-right:-.22em}
-
-/* ---------- buttons: outlines, never filled ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:8px 24px;border:1.5px solid var(--line);border-radius:999px;font-weight:600;font-size:1.0625rem;line-height:1.2;transition:border-color .2s ease}
-.btn svg{width:20px;height:20px;flex:none}
-.go{display:inline-flex;align-items:center;gap:10px;min-height:48px;font-weight:600;font-size:1.0625rem;line-height:1.2}
-.go svg{width:20px;height:20px;flex:none;transition:transform .2s ease}
-.go span{text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1.5px;text-underline-offset:5px;transition:text-decoration-color .2s ease}
-@media (hover:hover){.btn:hover{border-color:var(--ink)}.go:hover span{text-decoration-color:var(--ink)}.go:hover svg{transform:translateX(3px)}}
-.btn:active,.go:active{opacity:.8}
-.note{font-size:.875rem;line-height:1.4;color:var(--muted)}
-
-/* ---------- the photo: a real hand, a real cube ---------- */
-.film{position:relative;overflow:hidden}
-.film picture{display:contents}
-/* A moving version of the photo can stand in the same place later: a <video muted autoplay playsinline loop> with the still as its poster, after the
-   <picture>. It takes the picture's place and mask, and with reduced motion it is not shown, so the still stands. */
-.film img,.film video{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
-.film video{position:absolute;inset:0}
-/* The camera's frame: it looks for the cube, a little off, and locks to its outline. The app's own frame is the cube's outline too. */
-.lock{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.lock path,.lock polygon{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.lock .c{stroke:#07080c;stroke-opacity:.5;stroke-width:5.5px}
-.lock .l{stroke:var(--ink);stroke-width:2px}
-.hero .lock .hull{transform-box:view-box;transform-origin:431px 382px;animation:seek .75s cubic-bezier(.3,0,.1,1) .7s both}
-.hero .lock .edges{animation:found .35s ease 1.4s both}
-@keyframes seek{from{opacity:.5;transform:scale(1.13) rotate(-6deg)}to{opacity:1;transform:none}}
-@keyframes found{from{opacity:0}to{opacity:1}}
-
-/* ---------- the first screen (phone first): the photo is the sky, the words stand on the water ---------- */
-.hero{position:relative;isolation:isolate;--film:max(260px,min(calc(var(--vw) * 116.6),calc(calc(var(--svh) * 100) - 218px)));--sky:max(calc(var(--film) / .3875),calc(var(--vw) * 194))}
-/* The night behind it all (the wide night sky, 1920 x 1200, the horizon at 38.75 %). The horizon lies where the photo ends, so the seam between the
-   photo and the words is the horizon itself. A phone shows the calm water to the right of the moon's path (from x = 1300 of 1920), so the words
-   stand on dark water. The sea ends in its own darkness: the last part of the scene lets go into the colour of the deep. */
-.night{position:absolute;inset:0;z-index:-1;display:block;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 84%,transparent 99.5%);mask-image:linear-gradient(#000 84%,transparent 99.5%)}
-.night img{position:absolute;left:calc(var(--sky) * -1.0833);top:calc(var(--film) - var(--sky) * .3875);height:var(--sky);width:auto;max-width:none}
-.hero .film{height:var(--film)}
-/* The photo lets go at its edges: into the stars above (the name stands there), and into the night just over the sea below. */
-.hero .film img,.hero .film video{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 24%,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 24%,#000 78%,transparent 100%)}
-.words{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:16px var(--pad) 34px}
-/* The headlines never grow wider than the page: with large text (200 %) the size stops at a share of the width, so no word runs off the screen. */
-h1{order:1;font-weight:600;font-size:min(clamp(2.125rem,calc(var(--vw) * 11.9),3.25rem),calc(var(--vw) * 13));line-height:1.05;letter-spacing:-.028em}
-h1 span{display:block;white-space:nowrap}
-.cta{display:contents}
-.cta .btn{order:2;width:100%;margin-top:12px}
-.lead{order:3;font-size:1.0625rem;line-height:1.5;color:var(--soft);max-width:26em;margin-top:30px;text-wrap:pretty}
-.cta .go,.cta .badge{order:4;margin-top:12px}
-.words .note{order:5;margin-top:2px;max-width:22em}
-
-/* ---------- the screen: the same cube in the app's sky, and Help takes it home ---------- */
-.screen{position:relative;margin-top:84px}
-/* The plate stays on the screen while the words pass under it, so it is solid: the colour of the deep, and in it the night, which lets go into the deep above and below. */
-.plate{position:sticky;top:0;z-index:2;height:min(calc(var(--vw) * 88),calc(var(--svh) * 50));min-height:250px;overflow:hidden;background:var(--deep)}
-.plate .sky{position:absolute;inset:0;container-type:size;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16%,#000 76%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 16%,#000 76%,transparent 100%)}
-.plate .sky img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
-.cube{position:absolute;inset:0 0 44px;container-type:size;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-.cube.held{cursor:grabbing}
-.cube canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s cubic-bezier(.16,1,.3,1)}
-.cube .poster,.cube .mv{position:absolute;left:50%;top:50%;width:min(100cqw,100cqh);height:min(100cqw,100cqh);transform:translate(-50%,-50%);pointer-events:none}
-.cube .poster{transition:opacity .4s cubic-bezier(.16,1,.3,1) .06s}
-.cube.live canvas{opacity:1}
-.cube.live .poster{opacity:0}
-.mv{overflow:visible;transition:opacity .16s ease}
-.mv path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.mv .mv-c{stroke:#07080c;stroke-width:9px}
-.mv .mv-l{stroke:var(--ink);stroke-width:3.75px}
-.mv.off{opacity:0}
-/* Help's row, as in the app: the arrow as the turn looks from where you sit, and under it the colour of the side that turns. */
-.plate .hint{position:absolute;left:0;right:0;bottom:50px;margin:0;display:flex;justify-content:center;align-items:center;gap:6px;font-size:13px;line-height:1;color:var(--ink);opacity:0;transition:opacity .6s ease;pointer-events:none}.plate .hint svg{width:16px;height:16px}.plate .cube.live~.hint{opacity:.8;transition-delay:.9s}.plate.dratt .hint,.plate.dratt .cube.live~.hint{opacity:0;transition-delay:0s}
-.help{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:2px;height:40px;align-items:center}
-.help .cell{width:36px;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ink)}
-.help .cell svg{width:20px;height:20px}
-.help .cell i{display:block;width:8px;height:8px;border-radius:50%;background:#888}
-.help .cell:first-child svg{width:26px;height:26px}
-.help .cell:first-child i{width:10px;height:10px}
-.texts{position:relative;z-index:1;padding:0 var(--pad)}
-.t{padding-top:44px}
-.t+.t{padding-top:84px}
-.t h2,.end h2{font-weight:600;font-size:clamp(2.125rem,calc(var(--vw) * 11.2),3rem);line-height:1.05;letter-spacing:-.026em;text-wrap:balance}
-.t p{font-size:1.0625rem;line-height:1.5;color:var(--soft);margin-top:16px;max-width:27em;text-wrap:pretty}
-
-/* ---------- three more things, side by side on a PC ---------- */
-.three{display:grid;grid-template-columns:minmax(0,1fr);gap:68px;margin-top:120px;padding:0 var(--pad)}
-.three .vis{display:flex;align-items:flex-end;height:104px;margin-bottom:24px}
-.three h2{font-weight:600;font-size:clamp(1.875rem,calc(var(--vw) * 9.4),2.5rem);line-height:1.06;letter-spacing:-.024em}
-.three p.body{font-size:1.0625rem;line-height:1.5;color:var(--soft);margin-top:12px;max-width:27em;text-wrap:pretty}
-.still{position:relative}
-.still canvas{position:absolute;inset:0;width:100%;height:100%}
-.steps{width:100%;max-width:340px;aspect-ratio:100/31}
-.clock{font-weight:600;font-size:min(4.75rem,calc(var(--vw) * 24));line-height:.82;letter-spacing:-.04em}
-/* the leagues, from the sea to the stars: five stops on one line, and the ring is you. The clock, the stops and the name at the foot stop growing at a share
-   of the width, so with large text they still fit the screen. */
-.rail{position:relative;list-style:none;display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:340px;padding-top:34px;font-weight:600;font-size:min(.8125rem,calc(var(--vw) * 3.9));text-align:center}
-.rail::before{content:'';position:absolute;left:10%;right:10%;top:11px;height:1.5px;background:var(--hair)}
-.rail li{position:relative}
-.rail li::before{content:'';position:absolute;left:50%;top:-28px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--deep);border:1.5px solid var(--line)}
-.rail .you{position:absolute;left:0;top:0;width:20%;height:24px;transform:translateX(calc(var(--step,0) * 100%));transition:transform .9s cubic-bezier(.3,0,.1,1)}
-.rail .you::before{left:50%;top:0;width:24px;height:24px;margin-left:-12px;border-color:var(--ink)}
-.rail .you::after{content:'';position:absolute;left:50%;top:6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ink)}
-
-/* ---------- the end: the same real cube, closer, in the same hand (16.11.2026: no longer recoloured to solved) ---------- */
-.end{margin-top:120px}
-.end .film{height:min(calc(var(--vw) * 100),560px)}
-.end .film img{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 80%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 80%,transparent 100%)}
-.end .say{padding:24px var(--pad) 0}
-.end h2{font-size:min(clamp(2.75rem,calc(var(--vw) * 14.4),4.25rem),calc(var(--vw) * 15));line-height:1;letter-spacing:-.032em}
-.end h2 span{display:block}
-.end .row{display:flex;flex-direction:column;align-items:flex-start;margin-top:32px}
-.end .btn{width:100%}
-.end .go,.end .badge{margin-top:12px}
-.foot{padding:76px var(--pad) 40px}
-.foot .sign{display:flex;align-items:center;gap:16px}
-.foot .sign img{width:56px;height:56px}
-.foot .sign .wm{font-size:min(1.5rem,calc(var(--vw) * 7))}
-.foot nav{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:30px;padding-top:14px;border-top:1px solid var(--hair)}
-.foot nav a{display:inline-flex;align-items:center;min-height:44px;font-size:.9375rem;color:var(--soft)}
-@media (hover:hover){.foot nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:5px}}
-.foot .made,.foot .legal{font-size:.8125rem;line-height:1.5;color:var(--muted);max-width:40em}
-.foot .made{margin-top:14px}
-.foot .legal{margin-top:6px}
-
-/* ---------- a wide page: the book lies open, words on the left page, the photo on the right ---------- */
-@container kl (min-width: 900px){
-  .kl > *{--pad:clamp(48px,calc(var(--vw) * 6.6),128px);--bar:88px}
-  .brand{gap:14px}
-  .brand img{width:48px;height:48px}
-  .wm{font-size:1.25rem}
-  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:max(calc(var(--svh) * 100),640px);--h1:min(clamp(3.25rem,calc(var(--vw) * 6),7.25rem),calc(var(--vw) * 6.6));--hz:max(calc(var(--svh) * 50),calc(var(--bar) + var(--h1) * 3 + 36px))}
-  /* The horizon lies right under the headline: the headline stands in the sky, and the rest stands on the sea. */
-  .night img{left:0;top:0;height:calc(var(--hz) / .3875)}
-  .hero .film{grid-column:2;grid-row:1;height:auto;min-height:0}
-  /* The photo's left edge lets go into the night on the words' side, and its top into the stars. */
-  .hero .film img,.hero .film video{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22%),linear-gradient(to bottom,transparent 0,#000 20%,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 22%),linear-gradient(to bottom,transparent 0,#000 20%,#000 84%,transparent 100%);mask-composite:intersect}
-  .words{grid-column:1;grid-row:1;justify-content:flex-start;padding:0 clamp(24px,calc(var(--vw) * 3.3),64px) 48px var(--pad)}
-  h1{font-size:var(--h1);line-height:1;letter-spacing:-.036em;margin-top:calc(var(--hz) - var(--h1) * 3 - 22px)}
-  .lead{order:2;font-size:clamp(1.1875rem,calc(var(--vw) * 1.5),1.625rem);line-height:1.45;max-width:22em;margin-top:clamp(22px,calc(var(--vw) * 2.4),38px)}
-  .cta{order:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 30px;margin-top:clamp(26px,calc(var(--vw) * 2.8),44px)}
-  .cta .btn{width:auto;margin:0;min-height:56px;padding:10px 30px;font-size:1.1875rem}
-  .cta .go,.cta .badge{margin:0;font-size:1.1875rem}
-  .words .note{order:4;margin-top:12px;font-size:1rem;max-width:none}
-
-  .screen{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:clamp(40px,calc(var(--vw) * 5),96px);align-items:start;margin-top:clamp(120px,calc(var(--vw) * 13),200px);padding:0 var(--pad)}
-  /* The plate runs out to the edge of the window, as the photo does, and the night lets go on the words' side too. The cube stays where the column is.
-     The wide night sky is laid so the horizon is at 45 % of the plate and the moon's path lies under the cube. */
-  .plate{grid-column:2;grid-row:1;top:max(24px,calc(calc(var(--svh) * 50) - min(calc(var(--vw) * 38),calc(var(--svh) * 39))));height:min(calc(var(--vw) * 76),calc(var(--svh) * 78));min-height:420px;margin-right:calc(var(--pad) * -1)}
-  .plate .sky{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 20%),linear-gradient(to bottom,transparent 0,#000 16%,#000 76%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 20%),linear-gradient(to bottom,transparent 0,#000 16%,#000 76%,transparent 100%);mask-composite:intersect}
-  .plate .sky img{position:absolute;left:calc((100cqw - var(--pad)) / 2 - 152.3cqh);top:-20.9cqh;width:272cqh;height:170cqh;max-width:none;object-fit:fill}
-  .cube{inset:0 var(--pad) 72px 0}
-  .help{right:var(--pad);bottom:20px;height:52px}
-  .help .cell{width:44px}
-  .help .cell svg{width:24px;height:24px}
-  .help .cell:first-child svg{width:32px;height:32px}
-  .mv .mv-c{stroke-width:12px}
-  .mv .mv-l{stroke-width:5px}
-  .texts{grid-column:1;grid-row:1;padding:0}
-  .t,.t+.t{display:flex;flex-direction:column;justify-content:center;min-height:min(calc(var(--vw) * 76),calc(var(--svh) * 78));padding:0}
-  .t+.t{margin-top:clamp(40px,calc(var(--vw) * 5),90px)}
-  .t h2{font-size:clamp(3rem,calc(var(--vw) * 5.2),6.25rem);line-height:1;letter-spacing:-.034em}
-  .t p{font-size:clamp(1.1875rem,calc(var(--vw) * 1.45),1.5rem);line-height:1.45;margin-top:clamp(20px,calc(var(--vw) * 2),32px);max-width:23em}
-
-  .three{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(40px,calc(var(--vw) * 5),96px);margin-top:clamp(150px,calc(var(--vw) * 16),250px)}
-  .three .vis{height:150px;margin-bottom:34px}
-  .three h2{font-size:clamp(2rem,calc(var(--vw) * 2.9),3.25rem)}
-  .three p.body{font-size:clamp(1.0625rem,calc(var(--vw) * 1.3),1.3125rem);margin-top:16px}
-  .steps{max-width:420px}
-  .clock{font-size:clamp(5rem,calc(var(--vw) * 7.4),8rem)}
-
-  .end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;margin-top:clamp(150px,calc(var(--vw) * 16),250px)}
-  .end .film{grid-column:2;grid-row:1;height:auto;aspect-ratio:1;max-height:calc(var(--svh) * 86)}
-  .end .film img{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22%),linear-gradient(to bottom,transparent 0,#000 16%,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 22%),linear-gradient(to bottom,transparent 0,#000 16%,#000 84%,transparent 100%);mask-composite:intersect}
-  .end .say{grid-column:1;grid-row:1;padding:0 clamp(24px,calc(var(--vw) * 3.3),64px) 0 var(--pad)}
-  .end h2{font-size:clamp(4rem,calc(var(--vw) * 7.4),9rem);line-height:.96;letter-spacing:-.04em}
-  .end .row{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 30px;margin-top:clamp(36px,calc(var(--vw) * 3.6),56px)}
-  .end .btn{width:auto;min-height:56px;padding:10px 30px;font-size:1.1875rem}
-  .end .go,.end .badge{margin:0;font-size:1.1875rem}
-  .foot{padding:clamp(110px,calc(var(--vw) * 11),170px) var(--pad) 48px}
-  .foot .sign img{width:72px;height:72px}
-  .foot .sign .wm{font-size:2rem}
-  .foot nav{margin-top:44px;gap:0 40px}
-  .foot nav a{font-size:1rem}
+@font-face{
+  font-family:'Schibsted Grotesk';
+  font-style:normal;font-weight:500;font-display:swap;
+  src:url(site/fonts/schibsted-grotesk-500.woff2) format('woff2');
 }
-/* what stands below the first screen comes in quietly, once (kit.reveal) */
-.r{opacity:0;transform:translateY(16px)}
-.r.in{opacity:1;transform:none;transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
-/* Reduced motion (or ?reduced): nothing moves on its own. The frame stands locked on the cube, and the still stands in place of a film. */
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}.film video{display:none}}
-.kl.calm *,.kl.calm *::before,.kl.calm *::after{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}
-.kl.calm .film video{display:none}
+/* 600 er skrifta til h1 i hero. Den hentes først av alt (preload rett etter skriptene øverst) og bytter inn (swap), som Neon valgte. optional ble prøvd 04.12:
+   LCP på svak linje ble ikke bedre (3,1 s; h1 tegnes på nytt ca. 1 s etter første tegning av noe annet enn skrifta), og den tok skrifta bort for dem med tregt nett. Wing 04.12. */
+@font-face{
+  font-family:'Schibsted Grotesk';
+  font-style:normal;font-weight:600;font-display:swap;
+  src:url(site/fonts/schibsted-grotesk-600.woff2) format('woff2');
+}
+
+:root{
+  color-scheme:dark;
+  --ink:#f5f3ee;
+  --soft:#d9dde8;
+  --muted:#9aa5bf;
+  --hair:rgba(245,243,238,0.14);
+  --hair-strong:rgba(245,243,238,0.28);
+  --pill:#f5f3ee;
+  --pill-ink:#071021;
+  --deep:#030816;
+  --maxw:1180px;
+  --pad:clamp(20px, 4.6vw / var(--kz,1), 56px);
+  --ease:cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{
+  margin:0;padding:0;
+  background:var(--deep);
+  color:var(--ink);
+  scroll-behavior:smooth;
+  -webkit-text-size-adjust:100%;
+}
+body{
+  margin:0;padding:0;
+  font-family:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  font-weight:500;
+  background:var(--deep);
+  color:var(--ink);
+  overflow-x:clip;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+img,svg,canvas{display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:10px}
+svg.ic{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+
+/* ---------- fixed living atmosphere backdrop ---------- */
+.sky-stage{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 0%, #152250 0%, #07112a 54%, #020612 100%);
+}
+.atmo{
+  position:absolute;inset:-4%;opacity:0;
+  transition:opacity 0.95s var(--ease);
+  will-change:opacity;
+}
+.atmo img{
+  width:100%;height:100%;object-fit:cover;object-position:50% 52%;
+  transform:translate3d(0, var(--sky-y, 0px), 0) scale(1.07);
+  will-change:transform;
+}
+.atmo.on{opacity:1}
+
+/* Horizon twilight (Chapters 1, 2, 3, League: Horizon 0 KM — lifts floating phones with delicate twilight sea glow) */
+.atmo-sea{background:#03091a}
+.atmo-sea img{object-position:54% 56%;filter:brightness(0.98) saturate(1.05)}
+.atmo-sea::after{
+  content:'';position:absolute;inset:0;
+  background:
+    linear-gradient(90deg, rgba(2,7,20,0.38) 0%, rgba(2,7,20,0.07) 48%, rgba(2,7,20,0.14) 100%),
+    linear-gradient(180deg, rgba(2,7,20,0.28) 0%, transparent 45%, rgba(2,7,20,0.40) 100%);
+}
+
+/* Summit twilight cloud sea (League: Summit 12 KM) */
+.atmo-clouds{background:#050c24}
+.atmo-clouds img{
+  width:100%;height:100%;object-fit:cover;object-position:54% 58%;
+  opacity:0.97;filter:brightness(0.95) saturate(1.05);
+}
+.atmo-clouds::after{
+  content:'';position:absolute;inset:0;
+  background:
+    linear-gradient(90deg, rgba(3,8,24,0.40) 0%, rgba(3,8,24,0.08) 48%, rgba(3,8,24,0.18) 100%),
+    linear-gradient(180deg, rgba(3,8,24,0.24) 0%, transparent 50%, rgba(3,8,24,0.36) 100%);
+}
+
+/* Aurora (League: Aurora 120 KM — silky twilight cloud sea + ZERO-GRAIN live 60fps WebGL Norwegian Aurora!) */
+.atmo-aurora{
+  background:#030a18;
+}
+.atmo-aurora img{
+  width:100%;height:100%;object-fit:cover;object-position:50% 62%;
+  opacity:0.82;filter:brightness(0.68) saturate(0.98);
+}
+.aurora-gl{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+}
+.atmo-aurora::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg, rgba(2,8,20,0.40) 0%, rgba(2,8,20,0.04) 44%, rgba(2,8,20,0.18) 100%);
+}
+
+/* Space + Earth curve (League: Orbit 400 KM, Zenith & Hall of Fame) */
+.atmo-space{
+  background:radial-gradient(90% 70% at 50% 10%, #08102c 0%, #020614 68%, #020510 100%);
+}
+.atmo-earth{
+  background:#020510;
+}
+.atmo-earth img{
+  width:100%;height:100%;object-fit:cover;object-position:50% 100%;
+  opacity:0.99;filter:brightness(1.05) saturate(1.04);
+}
+.atmo-earth::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(72% 36% at 50% 94%, rgba(56, 146, 255, 0.20), transparent 70%);
+}
+
+/* Orbital Sunrise Finale (Chapter 6 — golden dawn breaking over Earth from deep space) */
+.atmo-rise{
+  background:#020510;
+}
+.atmo-rise img{
+  width:100%;height:100%;object-fit:cover;object-position:50% 82%;
+  transform:translateY(6%);
+  opacity:0.97;filter:brightness(0.93) saturate(1.07);
+}
+.atmo-rise::after{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(66% 42% at 50% 64%, rgba(2,5,16,0.78) 0%, rgba(2,5,16,0.42) 52%, transparent 100%),
+    linear-gradient(180deg, rgba(1,3,10,0.42) 0%, rgba(1,3,10,0.06) 44%, rgba(1,3,10,0.56) 100%);
+}
+
+/* Native-Retina living deep-space starfield canvas (zero grain at 4K/5K!) */
+.stars-canvas{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+}
+
+/* ---------- top navigation bar (frosted glass shields KUBELO; progress rail underlines it) ---------- */
+.topbar{
+  position:fixed;left:0;right:0;top:0;z-index:40;
+  container-type:inline-size;container-name:bar;
+  background:rgba(3,8,22,0);
+  border-bottom:1px solid transparent;
+  transition:background 0.34s var(--ease), border-color 0.34s var(--ease), box-shadow 0.34s var(--ease);
+  pointer-events:none;
+}
+.topbar-pad{min-height:72px;display:flex;align-items:center;justify-content:center;padding:6px var(--pad)}
+.topbar-inner{pointer-events:auto}
+.topbar.scrolled{
+  pointer-events:auto;
+  background:rgba(3,8,22,0.88);
+  backdrop-filter:blur(18px) saturate(135%);
+  -webkit-backdrop-filter:blur(18px) saturate(135%);
+  border-bottom-color:rgba(245,243,238,0.09);
+  box-shadow:0 10px 28px rgba(1,4,14,0.42);
+}
+.scroll-rail{
+  position:absolute;left:0;bottom:-1px;height:2px;width:0%;
+  background:linear-gradient(90deg, rgba(130,196,255,0.84) 0%, rgba(245,243,238,0.98) 100%);
+  box-shadow:0 0 12px rgba(130,196,255,0.58);
+  opacity:0;transition:opacity 0.28s ease;pointer-events:none;
+}
+.topbar.scrolled .scroll-rail{opacity:1}
+.topbar-inner{
+  width:100%;max-width:var(--maxw);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:11px;min-height:44px;
+}
+.brand img{width:28px;height:28px;border-radius:6px}
+.wm{
+  font-weight:600;font-size:0.9375rem;letter-spacing:0.24em;margin-right:-0.24em;color:var(--ink);
+}
+.top-right{display:flex;align-items:center;gap:10px}
+.nav-play{
+  display:inline-flex;align-items:center;gap:7px;
+  min-height:38px;padding:0 18px;border-radius:999px;
+  background:var(--pill);color:var(--pill-ink);
+  font-weight:600;font-size:0.9rem;
+  box-shadow:0 8px 22px rgba(0, 6, 22, 0.42);
+  opacity:0;transform:translateY(-6px);pointer-events:none;visibility:hidden;
+  transition:opacity 0.28s var(--ease), transform 0.28s var(--ease), background 0.2s ease, visibility 0s linear 0.28s;
+}
+.nav-play svg{width:14px;height:14px;fill:currentColor;stroke:none}
+.topbar.scrolled .nav-play{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition-delay:0s}
+.nav-play:hover{background:#ffffff;transform:translateY(-1px)}
+
+/* ---------- main layout container ---------- */
+main,.foot{position:relative;z-index:2}
+.kl{container-type:inline-size;container-name:kl}
+.wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+
+/* ---------- primary & secondary CTA (ZERO hazy white glow!) ---------- */
+.cta-row{
+  display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;
+  margin-top:30px;
+}
+.btn-primary{
+  position:relative;overflow:hidden;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:52px;padding:0 28px;border-radius:999px;
+  background:var(--pill);color:var(--pill-ink);
+  font-weight:600;font-size:1.03rem;letter-spacing:-0.01em;
+  /* Pure dark depth shadow — NEVER white outer glow! */
+  box-shadow:0 12px 30px rgba(0, 6, 22, 0.46), inset 0 1px 0 rgba(255,255,255,0.65);
+  transition:transform 0.25s var(--ease), background 0.2s ease, box-shadow 0.22s ease;
+}
+.btn-primary::after{
+  content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;
+  background:radial-gradient(90px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.65), transparent 72%);
+  transition:opacity 0.25s ease;
+}
+.btn-primary:hover::after{opacity:1}
+.btn-primary svg{width:16px;height:16px;fill:currentColor;stroke:none}
+.btn-primary:hover{
+  background:#ffffff;
+  box-shadow:0 16px 36px rgba(0, 6, 22, 0.56);
+}
+.btn-primary:active{transform:scale(0.98)!important}
+
+/* Choreographed Apple-keynote hero curtain entrance */
+@keyframes heroRise{
+  0%{opacity:0;transform:translateY(18px)}
+  100%{opacity:1;transform:none}
+}
+.hero-in{animation:heroRise 0.85s var(--ease) both}
+.hero-in-1{animation-delay:0.04s}
+.hero-in-2{animation-delay:0.13s}
+.hero-in-3{animation-delay:0.22s}
+.hero-in-phone{animation:heroRise 0.95s var(--ease) 0.10s both}
+
+.btn-link{
+  display:inline-flex;align-items:center;gap:8px;min-height:48px;
+  font-weight:600;font-size:1rem;color:var(--ink);
+  transition:opacity 0.2s ease;
+}
+.btn-link span{border-bottom:1.5px solid transparent;padding-bottom:2px;transition:border-color 0.2s ease}
+.btn-link svg{width:18px;height:18px;transition:transform 0.22s var(--ease)}
+.btn-link:hover span{border-bottom-color:var(--ink)}
+.btn-link:hover svg{transform:translateX(3px)}
+
+.cta-note{
+  margin:16px 0 0; /* generous 16px breathing space under button */
+  font-size:0.9rem;line-height:1.45;color:var(--muted);
+  text-wrap:balance; /* to like linjer på smal skjerm, så «free.» aldri står alene på siste linje (Neon og Wing 04.12) */
+}
+
+/* ---------- typography scale ---------- */
+h1,h2,h3,p{margin:0;overflow-wrap:break-word}
+.display{
+  font-weight:600;
+  font-size:clamp(2.55rem, 5.1vw / var(--kz,1), 4.55rem);
+  line-height:1.02;
+  letter-spacing:-0.036em;
+  text-wrap:balance;
+}
+.chapter-h2{
+  font-weight:600;
+  font-size:clamp(2.15rem, 4.1vw / var(--kz,1), 3.65rem);
+  line-height:1.05;
+  letter-spacing:-0.032em;
+  text-wrap:balance;
+}
+.lead{
+  margin-top:20px;
+  font-size:clamp(1.06rem, 1.35vw / var(--kz,1), 1.22rem);
+  line-height:1.52;
+  color:var(--soft);
+  max-width:34em;
+  text-wrap:pretty;
+}
+.lead + .lead{margin-top:12px}
+.eyebrow{
+  display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:100%;
+  font-size:0.78rem;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:14px;
+}
+.eyebrow i{display:block;width:6px;height:6px;border-radius:50%;background:rgba(245,243,238,0.72)}
+.alt-sep{opacity:0.42;margin:0 2px}
+.alt-readout{
+  color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:0.14em;
+  transition:opacity 0.25s ease;
+}
+
+/* ---------- authentic flagship phone hardware (iPhone Pro · Galaxy S Ultra · Pixel Pro) ---------- */
+.phone{
+  position:relative;
+  height:min(608px, 74svh / var(--kz,1));
+  width:auto;
+  max-width:min(326px, 82vw / var(--kz,1));
+  aspect-ratio:338 / 632;
+  border-radius:48px;
+  padding:8px;
+  background:
+    linear-gradient(148deg, rgba(255,255,255,0.34) 0%, rgba(168,180,206,0.16) 22%, rgba(28,33,46,0.92) 52%, rgba(118,132,164,0.22) 84%, rgba(255,255,255,0.28) 100%);
+  box-shadow:
+    0 34px 82px rgba(0, 4, 18, 0.74),
+    0 10px 26px rgba(0, 4, 18, 0.52),
+    inset 0 0 0 1px rgba(255,255,255,0.24);
+  transition:transform 0.55s var(--ease), box-shadow 0.55s var(--ease);
+}
+.phone::before{
+  /* machined metallic rim highlight */
+  content:'';position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,0.20) 0%, transparent 16%, transparent 86%, rgba(120,175,255,0.14) 100%);
+}
+/* Right-side power button */
+.phone::after{
+  content:'';position:absolute;right:-3px;top:25%;width:3px;height:54px;border-radius:0 2px 2px 0;
+  background:linear-gradient(180deg, rgba(255,255,255,0.42), rgba(120,134,162,0.28), rgba(255,255,255,0.32));
+  pointer-events:none;
+}
+/* Hardware side rockers (left or right depending on model) */
+.hw-btns{position:absolute;inset:0;pointer-events:none}
+.hw-btns i{
+  position:absolute;display:block;width:3px;
+  background:linear-gradient(180deg, rgba(255,255,255,0.38), rgba(116,128,156,0.26), rgba(255,255,255,0.28));
+}
+
+/* MODEL 1: iPhone 16 Pro (Dark Titanium / Warm Natural Titanium — sculpted 48px corners + Dynamic Island) */
+.phone-iphone{border-radius:48px;padding:8px}
+.phone-iphone .phone-screen{border-radius:40px}
+.phone-iphone .hw-btns i:nth-child(1){left:-3px;top:15.5%;height:20px;border-radius:2px 0 0 2px} /* Action button */
+.phone-iphone .hw-btns i:nth-child(2){left:-3px;top:22.5%;height:38px;border-radius:2px 0 0 2px} /* Vol up */
+.phone-iphone .hw-btns i:nth-child(3){left:-3px;top:30.5%;height:38px;border-radius:2px 0 0 2px} /* Vol down */
+.phone-iphone-warm{
+  background:
+    linear-gradient(148deg, rgba(248,236,216,0.42) 0%, rgba(196,178,154,0.22) 24%, rgba(56,50,44,0.92) 54%, rgba(176,158,136,0.28) 84%, rgba(248,236,216,0.32) 100%);
+}
+
+/* MODEL 2: Samsung Galaxy S25 Ultra (Squared Titanium Monolith — crisp 18px corners + micro pinhole lens) */
+.phone-galaxy{
+  border-radius:18px;padding:6.5px;
+  background:
+    linear-gradient(155deg, rgba(226,234,248,0.38) 0%, rgba(112,126,152,0.18) 20%, rgba(20,24,34,0.96) 50%, rgba(92,108,138,0.24) 84%, rgba(210,224,246,0.30) 100%);
+}
+.phone-galaxy .phone-screen{border-radius:12.5px}
+.phone-galaxy::after{top:34%;height:34px} /* Galaxy power lower on right */
+.phone-galaxy .hw-btns i:nth-child(1){right:-3px;top:17.5%;height:68px;border-radius:0 2px 2px 0} /* Galaxy long volume rocker on right */
+.phone-galaxy .hw-btns i:nth-child(2),.phone-galaxy .hw-btns i:nth-child(3){display:none}
+
+/* MODEL 3: Google Pixel 9 Pro (Obsidian Polished Aluminum — soft 42px curve + top-right power + pinhole) */
+.phone-pixel{
+  border-radius:42px;padding:8px;
+  background:
+    linear-gradient(145deg, rgba(235,238,246,0.44) 0%, rgba(138,144,160,0.20) 22%, rgba(32,34,42,0.94) 52%, rgba(126,132,148,0.26) 84%, rgba(235,238,246,0.34) 100%);
+}
+.phone-pixel .phone-screen{border-radius:34px}
+.phone-pixel::after{top:19.5%;height:30px} /* Pixel signature power ABOVE volume on right */
+.phone-pixel .hw-btns i:nth-child(1){right:-3px;top:27.5%;height:62px;border-radius:0 2px 2px 0} /* Pixel volume below power */
+.phone-pixel .hw-btns i:nth-child(2),.phone-pixel .hw-btns i:nth-child(3){display:none}
+
+.phone.earth-kiss{
+  box-shadow:
+    0 36px 86px rgba(0, 4, 18, 0.78),
+    0 14px 44px rgba(56, 136, 255, 0.24),
+    inset 0 0 0 1px rgba(170,210,255,0.28);
+}
+.phone.celebrating{
+  box-shadow:
+    0 36px 96px rgba(0, 4, 18, 0.80),
+    0 0 64px rgba(130, 210, 255, 0.34),
+    0 0 110px rgba(255, 214, 140, 0.22),
+    inset 0 0 0 1px rgba(255,255,255,0.52);
+}
+.phone-screen{
+  position:relative;width:100%;height:100%;
+  border-radius:40px;overflow:hidden;
+  background:#040814;
+  box-shadow:inset 0 0 0 1.5px rgba(0,0,0,0.85);
+}
+.phone-screen::after{
+  /* delicate diagonal optical glass sheen across upper corner */
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:24;
+  background:linear-gradient(128deg, rgba(255,255,255,0.068) 0%, rgba(255,255,255,0.018) 22%, transparent 45%);
+}
+/* Authentic camera cutouts & OS status bar */
+.phone-island{
+  position:absolute;top:9px;left:50%;transform:translateX(-50%);z-index:22;
+  width:66px;height:18px;border-radius:999px;background:#020306;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,0.08);pointer-events:none;
+  transition:opacity 0.25s ease;
+}
+.phone-island::after{
+  /* subtle glass front-camera optical lens */
+  content:'';position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  width:7px;height:7px;border-radius:50%;
+  background:radial-gradient(circle at 38% 35%, #2b4c7e 0%, #091224 55%, #020306 100%);
+  box-shadow:0 0 0 1px rgba(255,255,255,0.07);
+}
+.phone-pinhole{
+  position:absolute;top:9px;left:50%;transform:translateX(-50%);z-index:22;
+  width:10px;height:10px;border-radius:50%;background:#020306;
+  box-shadow:0 0 0 1.5px rgba(0,0,0,0.9), inset 0 0 0 1px rgba(255,255,255,0.12);
+  pointer-events:none;
+}
+.phone-pinhole::after{
+  content:'';position:absolute;inset:2.2px;border-radius:50%;
+  background:radial-gradient(circle at 36% 34%, #3c6ea8 0%, #0c1730 58%, #020306 100%);
+}
+.phone-sb{
+  position:absolute;top:0;left:0;right:0;height:28px;z-index:21;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;font-size:10.5px;font-weight:600;letter-spacing:0.01em;
+  color:rgba(248,246,241,0.92);pointer-events:none;
+  transition:opacity 0.25s ease;
+}
+.phone.live-app .phone-sb,
+.phone.live-app .phone-island{opacity:0}
+.phone-galaxy .phone-sb{height:24px;padding:0 13px;font-size:10px}
+.phone-pixel .phone-sb{height:25px;padding:0 16px;font-size:10px}
+.sb-icons{display:inline-flex;align-items:center;gap:4px}
+.sb-icons svg{width:13px;height:10px;display:block}
+.phone-homebar{
+  position:absolute;bottom:6px;left:50%;transform:translateX(-50%);z-index:22;
+  width:34%;height:3.5px;border-radius:99px;background:rgba(255,255,255,0.34);pointer-events:none;
+}
+.phone-shot-frame{
+  display:flex;flex-direction:column;width:100%;height:100%;
+}
+.phone-shot-safe{flex:0 0 28px}
+.phone-galaxy .phone-shot-safe{flex:0 0 24px}
+.phone-pixel .phone-shot-safe{flex:0 0 25px}
+.phone-shot{
+  flex:1;min-height:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;
+}
+
+/* ---------- CHAPTER 1: HERO ---------- */
+.hero{
+  min-height:calc(100svh / var(--kz,1));
+  display:flex;align-items:center;
+  padding:96px 0 64px;
+}
+.hero-grid{
+  display:grid;
+  grid-template-columns:minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items:center;
+  gap:clamp(32px, 5vw / var(--kz,1), 72px);
+}
+.hero-phone-col{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;
+}
+.hero-halo{
+  position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+  width:min(420px, 92vw / var(--kz,1));height:min(480px, 68svh / var(--kz,1));border-radius:50%;
+  pointer-events:none;z-index:-1;
+  background:radial-gradient(circle, rgba(114, 160, 245, 0.22) 0%, rgba(72, 118, 220, 0.07) 48%, transparent 72%);
+  filter:blur(22px);
+  transition:background 0.8s var(--ease), transform 0.8s var(--ease);
+}
+.hero-phone-col.celebrating .hero-halo{
+  background:radial-gradient(circle, rgba(255, 224, 150, 0.34) 0%, rgba(110, 220, 255, 0.16) 46%, transparent 74%);
+  transform:translate(-50%,-50%) scale(1.12);
+}
+.hero-clock{
+  position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:9;
+  font-size:15px;font-weight:600;letter-spacing:0.02em;font-variant-numeric:tabular-nums;
+  color:rgba(248,246,241,0.96);text-shadow:0 1px 10px rgba(0,6,22,0.72);
+  padding:3px 11px;border-radius:999px;
+  background:rgba(4,10,26,0.42);border:1px solid rgba(245,243,238,0.14);
+  opacity:0;pointer-events:none;
+  transition:opacity 0.3s var(--ease), border-color 0.3s ease, background 0.3s ease;
+}
+.hero-clock.on{opacity:1}
+.hero-clock.done{border-color:rgba(255,224,150,0.55);background:rgba(16,24,48,0.68)}
+.mini-sound{
+  width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;
+  border:1px solid rgba(245,243,238,0.18);color:var(--muted);
+  transition:border-color 0.2s ease, color 0.2s ease;
+}
+.mini-sound:hover{border-color:var(--ink);color:var(--ink)}
+.mini-sound.on{border-color:rgba(245,243,238,0.52);color:var(--ink)}
+.mini-sound svg{width:14px;height:14px}
+
+/* Live interactive Kubelo Home inside the Hero phone */
+.app-home{
+  position:relative;width:100%;height:100%;
+  background:#0a1632;overflow:hidden;user-select:none;-webkit-user-select:none;
+}
+.app-home-bg{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 44%;
+  pointer-events:none;
+}
+.app-home-top{
+  position:absolute;top:36px;left:18px;right:18px;z-index:8;
+  display:flex;align-items:center;justify-content:space-between;pointer-events:none;
+}
+.app-home-wm{
+  font-weight:500;font-size:15px;letter-spacing:0.22em;color:rgba(248,246,241,0.96);
+  text-shadow:0 1px 10px rgba(0,8,28,0.55);
+}
+.app-home-icons{display:flex;align-items:center;gap:14px;color:rgba(248,246,241,0.94);pointer-events:auto}
+.app-home-icons button{display:grid;place-items:center;padding:2px;transition:transform 0.2s ease, opacity 0.2s ease}
+.app-home-icons button:hover{transform:scale(1.12)}
+.app-home-icons svg{width:19px;height:19px;filter:drop-shadow(0 1px 6px rgba(0,8,28,0.55))}
+
+.live-stage{
+  position:absolute;left:0;right:0;top:66px;height:48.5%;z-index:6;
+  touch-action:pan-y;cursor:grab;
+  container-type:size;
+}
+/* The still of the same cube (same position, size and angle) until the 3D cube has drawn its first frame: the cube stands in the middle, as large as the short side times 0.9 (kit.js). */
+.live-stage .cube-still{position:absolute;left:50%;top:50%;width:min(100cqw,100cqh);height:min(100cqw,100cqh);transform:translate(-50%,-50%);pointer-events:none}
+.live-stage.live .cube-still{opacity:0;transition:opacity 0s linear 0.45s}
+.live-stage.held{cursor:grabbing}
+.live-stage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 0.45s var(--ease)}
+.live-stage.live canvas{opacity:1}
+.live-stage .grip{position:absolute;border-radius:50%;touch-action:pan-y;cursor:grab;z-index:4}
+.live-stage.held .grip{cursor:grabbing}
+
+.twist-pill{
+  position:absolute;left:50%;top:55.5%;transform:translateX(-50%);z-index:10;
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:999px;
+  background:rgba(5, 11, 28, 0.56);border:1px solid rgba(245,243,238,0.22);
+  font-size:11.5px;font-weight:600;color:var(--ink);white-space:nowrap;
+  pointer-events:none;transition:opacity 0.45s ease, transform 0.45s ease;
+}
+.twist-pill svg{width:13px;height:13px}
+.app-home.touched .twist-pill{opacity:0;transform:translate(-50%, -4px)}
+
+.app-home-copy{
+  position:absolute;left:16px;right:16px;bottom:108px;z-index:5;text-align:center;
+  font-size:13.5px;line-height:1.38;font-weight:500;color:rgba(248,246,241,0.96);
+  text-shadow:0 1px 12px rgba(0,6,22,0.75);pointer-events:none;text-wrap:balance;
+}
+/* On-demand live kubelo.app/play/ inside Hero iPhone 16 Pro (0ms startup cost!) */
+.hero-live-app{
+  position:absolute;inset:0;z-index:19;
+  display:flex;flex-direction:column;background:#07122b;
+  opacity:0;pointer-events:none;transform:scale(0.985);
+  transition:opacity 0.38s var(--ease), transform 0.38s var(--ease);
+}
+.hero-live-app.on{opacity:1;pointer-events:auto;transform:none}
+.hero-live-wrap{position:relative;flex:1;min-height:0;width:100%;height:100%}
+.hero-live-loader{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  font-size:12px;color:var(--soft);background:#07122b;transition:opacity 0.35s ease;pointer-events:none;
+}
+.hero-live-loader.done{opacity:0}
+.hero-live-spinner{
+  width:22px;height:22px;border-radius:50%;
+  border:2px solid rgba(245,243,238,0.18);border-top-color:var(--ink);
+  animation:spin 0.8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero-live-wrap iframe{
+  position:relative;z-index:2;width:100%;height:100%;border:0;background:transparent;display:block;
+}
+.mini-action.accent{
+  border-color:rgba(245,243,238,0.34);background:rgba(245,243,238,0.08);color:var(--ink);
+}
+.mini-action.accent:hover{background:rgba(245,243,238,0.16);border-color:var(--ink)}
+
+/* Quiet desktop right-edge editorial chapter rail (>= 1280px only) */
+.rail-box{position:fixed;inset:0;z-index:35;pointer-events:none;container-type:inline-size;container-name:rail}
+.chapter-rail{
+  position:absolute;right:20px;top:50%;transform:translateY(-50%);pointer-events:auto;
+  display:none;flex-direction:column;align-items:flex-end;gap:12px;
+}
+@container rail (min-width: 1280px){.chapter-rail{display:flex}}
+.ch-dot{
+  display:inline-flex;align-items:center;gap:8px;padding:4px 0;
+  color:rgba(245,243,238,0.34);font-size:0.72rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;
+  transition:color 0.25s ease;
+}
+.ch-dot span{
+  opacity:0;transform:translateX(6px);
+  transition:opacity 0.22s var(--ease), transform 0.22s var(--ease);pointer-events:none;
+}
+.ch-dot i{
+  display:block;width:6px;height:6px;border-radius:50%;
+  background:rgba(245,243,238,0.28);transition:all 0.25s var(--ease);
+}
+.ch-dot:hover span,.ch-dot:focus-visible span{opacity:0.9;transform:none}
+.ch-dot:hover i{background:rgba(245,243,238,0.75);transform:scale(1.25)}
+.ch-dot.on{color:var(--ink)}
+.ch-dot.on i{width:7px;height:18px;border-radius:99px;background:var(--ink);box-shadow:0 0 12px rgba(245,243,238,0.55)}
+/* Utgivelse 2 Home action row: Play · Start · Scan */
+.app-home-bar{
+  position:absolute;left:18px;right:18px;bottom:20px;z-index:8;
+  display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;text-align:center;
+}
+.app-act{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  color:rgba(248,246,241,0.94);font-size:12px;font-weight:600;
+  text-shadow:0 1px 8px rgba(0,6,22,0.75);
+  transition:transform 0.2s var(--ease), opacity 0.2s ease;
+  cursor:pointer;
+}
+.app-act:hover{transform:translateY(-2px)}
+.app-act:active{transform:scale(0.93)}
+.app-act .ico{
+  width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  transition:background 0.2s ease, border-color 0.2s ease;
+}
+.app-act:hover .ico{background:rgba(248,246,241,0.12)}
+.app-act.main .ico{
+  width:52px;height:52px;border:1.6px solid rgba(248,246,241,0.92);
+  background:rgba(5,12,30,0.24);
+}
+.app-act.main:hover .ico{background:rgba(248,246,241,0.16);border-color:#ffffff}
+.app-act svg{width:20px;height:20px}
+.app-act.main svg{width:23px;height:23px}
+
+.phone-caption{
+  margin-top:14px;
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 10px;
+  font-size:0.84rem;color:var(--muted);
+}
+.mini-action{
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0;
+  padding:5px 11px;border-radius:999px;
+  border:1px solid rgba(245,243,238,0.18);color:var(--soft);
+  font-size:0.78rem;font-weight:600;
+  transition:border-color 0.2s ease, color 0.2s ease;
+}
+.mini-action:hover{border-color:var(--ink);color:var(--ink)}
+
+/* ---------- CHAPTER 2: SCAN · HELP · LEARN (ONE LIVING PHONE) ---------- */
+.trio{
+  padding:clamp(76px, 10vw / var(--kz,1), 136px) 0;
+}
+.trio-grid{
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(0, 0.92fr);
+  gap:clamp(32px, 5vw / var(--kz,1), 76px);
+  align-items:start;
+}
+.trio-steps{display:flex;flex-direction:column;gap:0}
+.trio-step{
+  position:relative;
+  min-height:calc(66vh / var(--kz,1));
+  display:flex;flex-direction:column;justify-content:center;
+  padding:28px 0 28px 24px;
+  border-left:1.5px solid rgba(245,243,238,0.10);
+  cursor:pointer;
+  opacity:0.42;transition:opacity 0.45s var(--ease), border-color 0.45s var(--ease);
+}
+.trio-step:hover{opacity:0.78}
+.trio-step.active{opacity:1;border-left-color:rgba(245,243,238,0.82)}
+.step-pills{
+  display:none;gap:8px;margin-bottom:22px;flex-wrap:wrap;justify-content:center;
+}
+.step-pill{
+  padding:8px 16px;border-radius:999px;
+  border:1px solid rgba(245,243,238,0.18);
+  font-size:0.86rem;font-weight:600;color:var(--muted);
+  transition:all 0.2s ease;
+}
+.step-pill.on{background:var(--pill);color:var(--pill-ink);border-color:var(--pill)}
+
+.trio-phone-wrap{
+  position:sticky;top:calc(50vh / var(--kz,1) - min(300px, 42vh / var(--kz,1)));
+  display:flex;flex-direction:column;align-items:center;
+}
+.screen-layer{
+  position:absolute;inset:0;opacity:0;pointer-events:none;
+  transition:opacity 0.48s var(--ease), transform 0.55s var(--ease);
+  transform:scale(0.985);
+}
+.screen-layer.on{opacity:1;pointer-events:auto;transform:none}
+
+/* Layer 1: Scan is a real screenshot from the app's scanner (release 2), in .phone-shot-frame like Learn */
+.scan-help-btn{
+  position:absolute;right:18px;bottom:16px;z-index:6;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  font-size:11px;font-weight:600;color:rgba(248,246,241,0.92);
+}
+.scan-help-btn svg{width:20px;height:20px}
+
+/* Layer 2: LIVE Interactive Help inside phone */
+.help-ui{position:relative;width:100%;height:100%;background:#0a1632;overflow:hidden}
+.help-ui .help-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 44%;pointer-events:none}
+.help-top{
+  position:absolute;top:30px;left:16px;right:16px;z-index:6;
+  display:flex;align-items:flex-start;justify-content:space-between;color:rgba(248,246,241,0.95);
+  pointer-events:none;
+}
+.help-top svg{width:19px;height:19px}
+.help-clock{text-align:center;line-height:1.15}
+.help-clock b{display:block;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.help-clock small{font-size:11px;color:rgba(248,246,241,0.84)}
+.help-stage{
+  position:absolute;left:0;right:0;top:68px;height:50%;z-index:7;
+  container-type:size;
+  touch-action:pan-y;cursor:grab;
+}
+.help-stage.held{cursor:grabbing}
+.help-stage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 0.4s ease}
+.help-stage.live canvas{opacity:1}
+.help-stage .grip{position:absolute;border-radius:50%;touch-action:pan-y;cursor:grab;z-index:4}
+.help-stage .mv{
+  position:absolute;left:50%;top:50%;width:min(90cqw, 90cqh);height:min(90cqw, 90cqh);
+  transform:translate(-50%,-50%);pointer-events:none;overflow:visible;transition:opacity 0.16s ease;
+}
+.help-stage .mv.off{opacity:0}
+.help-stage .mv path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.help-stage .mv .mv-c{stroke:#070a14;stroke-width:8px}
+.help-stage .mv .mv-l{stroke:#ffffff;stroke-width:3.4px}
+.help-label{
+  position:absolute;left:16px;right:16px;bottom:136px;z-index:6;text-align:center;pointer-events:none;
+  font-size:13px;font-weight:600;color:var(--ink);text-shadow:0 1px 10px rgba(0,6,22,0.8);
+}
+.help-row{
+  position:absolute;left:0;right:0;bottom:78px;z-index:6;
+  display:flex;justify-content:center;align-items:center;gap:6px;height:44px;pointer-events:none;
+}
+.help-row .cell{
+  width:38px;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ink);
+  opacity:0.55;transition:opacity 0.2s ease, transform 0.2s ease;
+}
+.help-row .cell:first-child{opacity:1;transform:scale(1.12)}
+.help-row .cell svg{width:19px;height:19px}
+.help-row .cell i{display:block;width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.88);background:#888}
+
+/* ---------- CHAPTER 3: RECORDS & TODAY'S CUBE ---------- */
+.records-sec{
+  padding:clamp(84px, 11vw / var(--kz,1), 150px) 0;
+}
+.records-grid{
+  display:grid;
+  grid-template-columns:minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items:center;
+  gap:clamp(32px, 5vw / var(--kz,1), 72px);
+}
+.twin-phones{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:22px;
+}
+.twin-phones::before{
+  content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:88%;height:74%;border-radius:50%;pointer-events:none;z-index:-1;
+  background:radial-gradient(circle, rgba(90,140,235,0.18), transparent 70%);
+  filter:blur(26px);
+}
+.twin-phones .phone-back{
+  position:relative;z-index:1;
+  height:min(468px, 60svh / var(--kz,1));width:auto;max-width:calc(42vw / var(--kz,1));
+  transform:translateY(calc(16px + var(--twin-y, 0px)));opacity:0.95;
+}
+.twin-phones .phone-front{
+  position:relative;z-index:2;
+  height:min(532px, 68svh / var(--kz,1));width:auto;max-width:calc(46vw / var(--kz,1));
+  transform:translateY(calc(-10px - var(--twin-y, 0px)));
+}
+.twin-phones .phone-back:hover{z-index:4;transform:translateY(calc(4px + var(--twin-y, 0px))) scale(1.024);opacity:1}
+.twin-phones .phone-front:hover{z-index:4;transform:translateY(calc(-18px - var(--twin-y, 0px))) scale(1.024)}
+.twin-phones:has(.phone-back:hover) .phone-front{opacity:0.86;transform:translateY(calc(-6px - var(--twin-y, 0px))) scale(0.985)}
+.twin-phones:has(.phone-front:hover) .phone-back{opacity:0.82;transform:translateY(calc(20px + var(--twin-y, 0px))) scale(0.985)}
+.mobile-toggle{
+  display:none;flex-wrap:wrap;justify-content:center;max-width:100%;margin-top:16px;padding:4px;border-radius:999px;
+  border:1px solid rgba(245,243,238,0.18);background:rgba(4,10,26,0.62);
+}
+.mobile-toggle button{
+  padding:8px 18px;border-radius:999px;font-size:0.86rem;font-weight:600;color:var(--muted);
+  transition:all 0.2s ease;
+}
+.mobile-toggle button.on{background:var(--pill);color:var(--pill-ink)}
+
+/* ---------- CHAPTER 4: THE ASCENT (WEEKLY LEAGUES) ---------- */
+.leagues-sec{
+  position:relative;
+  min-height:calc(175vh / var(--kz,1));
+  padding:clamp(80px, 10vw / var(--kz,1), 130px) 0;
+}
+.leagues-sticky{
+  position:sticky;top:calc(14vh / var(--kz,1));
+  min-height:calc(72vh / var(--kz,1));
+  display:flex;align-items:center;
+}
+.leagues-grid{
+  width:100%;
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(0, 0.95fr);
+  align-items:center;
+  gap:clamp(32px, 6vw / var(--kz,1), 88px);
+}
+.ladder-wrap{
+  position:relative;
+  --rail-accent:#f5f3ee;
+  --rail-glow:rgba(245,243,238,0.72);
+  --pill-rim:rgba(245,243,238,0.16);
+}
+.ladder-wrap[data-tier="0"]{--rail-accent:#dce8ff;--rail-glow:rgba(155,196,255,0.72);--pill-rim:rgba(165,204,255,0.22)}
+.ladder-wrap[data-tier="1"]{--rail-accent:#e6e8ff;--rail-glow:rgba(182,196,255,0.76);--pill-rim:rgba(186,200,255,0.22)}
+.ladder-wrap[data-tier="2"]{--rail-accent:#a8ffe4;--rail-glow:rgba(82,255,198,0.82);--pill-rim:rgba(104,255,206,0.28)}
+.ladder-wrap[data-tier="3"]{--rail-accent:#f5f3ee;--rail-glow:rgba(245,243,238,0.82);--pill-rim:rgba(245,243,238,0.18)}
+.ladder-wrap[data-tier="4"]{--rail-accent:#fff4dc;--rail-glow:rgba(255,226,162,0.88);--pill-rim:rgba(255,232,182,0.28)}
+.ladder{
+  position:relative;list-style:none;margin:0;padding:8px 0 8px 42px;
+  display:flex;flex-direction:column;gap:clamp(16px, 2.4vh / var(--kz,1), 26px);
+}
+.ladder-wrap::before{
+  content:'';position:absolute;left:13px;top:var(--rail-top, 36px);bottom:var(--rail-bottom, 36px);width:1.5px;
+  background:linear-gradient(180deg, rgba(245,243,238,0.42), rgba(245,243,238,0.14));
+}
+.ladder-fill{
+  position:absolute;left:13px;bottom:var(--rail-bottom, 36px);width:1.5px;height:0px;
+  background:var(--rail-accent);
+  box-shadow:0 0 14px var(--rail-glow);
+  transition:height 0.45s var(--ease), background 0.55s ease, box-shadow 0.55s ease;
+}
+.ladder-item{
+  position:relative;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;
+  padding:8px 16px 8px 12px;border-radius:14px;text-align:left;width:100%;
+  border:1px solid transparent;
+  color:rgba(245,243,238,0.38);
+  transition:color 0.35s var(--ease), background 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+.ladder-item::before{
+  /* Mathematically dead-center on the 1.5px rail at x=13.75px (42px padding => left: -28.25px center) */
+  content:'';position:absolute;left:-33.25px;top:50%;transform:translateY(-50%);
+  width:10px;height:10px;border-radius:50%;
+  background:#071229;border:1.5px solid rgba(245,243,238,0.36);
+  transition:all 0.35s var(--ease);
+}
+.ladder-item .lg-name{
+  font-size:clamp(1.65rem, 2.9vw / var(--kz,1), 2.45rem);font-weight:600;letter-spacing:-0.028em;line-height:1.1;
+  text-shadow:0 2px 14px rgba(2,8,20,0.72);
+  transition:transform 0.35s var(--ease);
+}
+.ladder-item .lg-req{
+  font-size:0.9rem;font-weight:500;color:rgba(224,229,240,0.56);
+  text-shadow:0 1px 12px rgba(2,8,20,0.88);
+  transition:color 0.35s ease;
+}
+.ladder-item.passed{
+  color:rgba(245,243,238,0.62);
+}
+.ladder-item.passed::before{
+  width:8px;height:8px;left:-32.25px;
+  background:rgba(245,243,238,0.88);border-color:rgba(245,243,238,0.95);
+  box-shadow:0 0 8px rgba(245,243,238,0.45);
+}
+.ladder-item.passed .lg-req{color:rgba(217,221,232,0.56)}
+.ladder-item.active{
+  color:var(--ink);
+  background:rgba(245,243,238,0.07);
+  border-color:var(--pill-rim);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.14), 0 14px 36px rgba(0,4,18,0.34);
+}
+.ladder-item.active .lg-name{transform:translateX(3px)}
+.ladder-item.active::before{
+  width:14px;height:14px;left:-35.25px;
+  background:var(--rail-accent);border-color:var(--rail-accent);
+  box-shadow:0 0 0 5px rgba(245,243,238,0.16), 0 0 22px var(--rail-glow);
+}
+.ladder-item.active .lg-req{color:var(--soft)}
+.ladder-item:hover:not(.active){color:rgba(245,243,238,0.78)}
+.ladder-note{
+  margin:14px 0 0 42px;
+  font-size:0.84rem;line-height:1.45;color:rgba(224,229,240,0.66);
+  text-shadow:0 1px 12px rgba(2,8,20,0.88);
+}
+
+/* ---------- CHAPTER 5: HALL OF FAME ---------- */
+.hof-sec{
+  min-height:calc(94svh / var(--kz,1));
+  display:flex;align-items:center;
+  padding:clamp(80px, 10vw / var(--kz,1), 130px) 0;
+}
+.hof-grid{
+  display:grid;
+  grid-template-columns:minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items:center;
+  gap:clamp(32px, 5vw / var(--kz,1), 76px);
+}
+.hof-phone-col{display:flex;flex-direction:column;align-items:center}
+/* Interactive hotspot right over "▷ Watch the solve" inside Hall of Fame phone */
+.hof-hotspot{
+  position:absolute;left:7%;top:51.5%;width:56%;height:8.6%;z-index:12;
+  border-radius:999px;border:1.5px solid rgba(170,216,255,0.34);cursor:pointer;
+  box-shadow:0 0 0 0 rgba(140,202,255,0.36);
+  animation:hofBeacon 3.2s ease-out infinite;
+  transition:border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+@keyframes hofBeacon{
+  0%{box-shadow:0 0 0 0 rgba(140,202,255,0.42)}
+  70%{box-shadow:0 0 0 10px rgba(140,202,255,0)}
+  100%{box-shadow:0 0 0 0 rgba(140,202,255,0)}
+}
+.hof-hotspot:hover{
+  animation:none;
+  border-color:rgba(245,243,238,0.82);
+  background:rgba(245,243,238,0.10);
+  box-shadow:0 0 22px rgba(130,196,255,0.42);
+}
+/* Live 60fps Hall of Fame WebGL speedsolve replay layer inside Galaxy S25 Ultra */
+.hof-replay{
+  position:absolute;inset:0;z-index:16;
+  background:#020612;opacity:0;pointer-events:none;transform:scale(0.985);
+  transition:opacity 0.42s var(--ease), transform 0.42s var(--ease);
+}
+.hof-replay.on{opacity:1;pointer-events:auto;transform:none}
+.hof-replay-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;opacity:0.95;pointer-events:none}
+.hof-replay-top{
+  position:absolute;top:30px;left:16px;right:16px;z-index:6;
+  display:flex;align-items:center;justify-content:space-between;color:var(--ink);
+}
+.hof-close{
+  width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(4,10,26,0.52);border:1px solid rgba(245,243,238,0.18);
+  transition:background 0.2s ease;
+}
+.hof-close:hover{background:rgba(245,243,238,0.18)}
+.hof-close svg{width:14px;height:14px}
+.hof-replay-clock{text-align:center;line-height:1.1}
+.hof-replay-clock b{display:block;font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+.hof-replay-clock small{font-size:10.5px;color:var(--soft)}
+.hof-badge{
+  font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:999px;
+  background:rgba(4,10,26,0.55);border:1px solid rgba(245,243,238,0.18);color:var(--soft);
+}
+.hof-stage{
+  position:absolute;left:0;right:0;top:82px;height:52%;z-index:5;
+}
+.hof-stage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 0.35s ease}
+.hof-stage.live canvas{opacity:1}
+.hof-replay-foot{
+  position:absolute;left:18px;right:18px;bottom:26px;z-index:6;text-align:center;
+}
+.hof-prog-track{
+  width:100%;height:3px;border-radius:99px;background:rgba(245,243,238,0.16);overflow:hidden;margin-bottom:10px;
+}
+.hof-prog-bar{
+  height:100%;width:0%;border-radius:99px;background:var(--ink);
+  box-shadow:0 0 10px rgba(150,206,255,0.65);transition:width 0.15s linear;
+}
+.hof-replay-meta{
+  display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--soft);
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- CHAPTER 6: CLOSING CUBE STAGE + CTA ---------- */
+.finale-sec{
+  min-height:calc(100svh / var(--kz,1));
+  display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(96px, 11.5vh / var(--kz,1), 138px) 0 24px;
+  text-align:center;
+}
+.finale-stage-wrap{
+  position:relative;
+  width:min(316px, 76vw / var(--kz,1));height:min(258px, 62vw / var(--kz,1));
+  margin:0 auto 10px;
+}
+.finale-stage{
+  position:relative;width:100%;height:100%;
+  touch-action:pan-y;cursor:grab;
+}
+.finale-stage.held{cursor:grabbing}
+.finale-stage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 0.5s ease}
+.finale-stage.live canvas{opacity:1}
+.finale-stage .grip{position:absolute;border-radius:50%;touch-action:pan-y;cursor:grab;z-index:4}
+.finale-glow{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:72%;height:72%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle, rgba(110,165,255,0.16), transparent 68%);
+}
+.finale-floor{
+  position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
+  width:52%;height:26px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at center, rgba(136,184,255,0.22), transparent 72%);
+  filter:blur(8px);
+}
+.finale-controls{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  margin:0 auto 22px;font-size:0.84rem;color:var(--muted);
+}
+.finale-hint{margin:0;transition:opacity 0.45s ease}
+.finale-hint.gone{opacity:0.45}
+.hof-example-tag{
+  font-size:0.78rem;font-weight:600;color:var(--muted);
+  padding:4px 10px;border-radius:999px;
+  border:1px solid rgba(245,243,238,0.14);background:rgba(4,10,26,0.52);
+}
+/* The same tag on the Records screenshot, just above its Hall of Fame (the names there are made up, L2). */
+.phone-example{position:absolute;top:39%;right:4%;z-index:23;pointer-events:none}
+
+.finale-sign{
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  margin-top:26px;
+}
+.finale-sign img{width:30px;height:30px;border-radius:7px}
+.finale-sign .wm{font-size:1.1rem}
+.finale-sub{margin-top:8px;font-size:1.16rem;font-weight:600;color:var(--soft);text-shadow:0 2px 16px rgba(1,4,14,0.92)}
+.finale-sec .cta-row{justify-content:center;margin-top:22px}
+.finale-sec .cta-note{
+  text-align:center;
+  color:rgba(245,243,238,0.92);
+  text-shadow:0 2px 14px rgba(1,4,14,0.98), 0 0 28px rgba(1,4,14,0.92);
+}
+.finale-sec .btn-link{text-shadow:0 2px 14px rgba(1,4,14,0.92)}
+.finale-sec .chapter-h2{text-shadow:0 4px 28px rgba(1,4,14,0.9)}
+
+/* ---------- footer ---------- */
+.foot{
+  padding:32px 0 36px;
+}
+.foot-inner{
+  border-top:1px solid rgba(245,243,238,0.16);
+  padding-top:22px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;
+  font-size:0.88rem;color:rgba(245,243,238,0.72);
+  text-shadow:0 1px 12px rgba(1,4,14,0.95);
+}
+.foot nav{display:flex;flex-wrap:wrap;gap:6px 26px}
+.foot nav a{display:inline-flex;align-items:center;min-height:40px;color:var(--soft);transition:color 0.2s ease}
+.foot nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+
+/* ---------- scroll reveal ---------- */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity 0.8s var(--ease), transform 0.8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- MOBILE FIRST-CLASS (< 920px) ---------- */
+@container bar (max-width: 919px){.topbar-pad{min-height:60px}}
+@container kl (max-width: 919px){
+  .hero{min-height:auto;padding:78px 0 56px}
+  .hero-grid{grid-template-columns:minmax(0, 1fr);text-align:center;gap:28px}
+  .hero-phone-col{order:1}
+  .phone{height:auto;width:min(286px, 76vw / var(--kz,1));padding:7px}
+  .phone-iphone{border-radius:42px}
+  .phone-iphone .phone-screen{border-radius:35px}
+  .phone-galaxy{border-radius:16px;padding:5.5px}
+  .phone-galaxy .phone-screen{border-radius:11px}
+  .phone-pixel{border-radius:36px}
+  .phone-pixel .phone-screen{border-radius:29px}
+  .display{font-size:clamp(2.35rem, 10.2vw / var(--kz,1), 3.1rem)}
+  .lead{margin-left:auto;margin-right:auto}
+  .cta-row{justify-content:center}
+  .btn-primary{width:min(100%, 310px)}
+  .cta-note{text-align:center}
+
+  /* Chapter 2 on mobile: interactive switcher tabs + 1 big phone */
+  .trio{padding:60px 0}
+  .trio-grid{grid-template-columns:minmax(0, 1fr);gap:24px}
+  .trio-phone-wrap{position:static;order:-1}
+  .step-pills{display:flex}
+  .trio-step{min-height:auto;padding:8px 0;border-left:0;text-align:center;display:none;opacity:1}
+  .trio-step.active{display:flex}
+
+  /* Chapter 3 on mobile: 1 big crystal-clear phone + toggle (ZERO 6px unreadable text!) */
+  .records-sec{padding:64px 0}
+  .records-grid{grid-template-columns:minmax(0, 1fr);text-align:center;gap:28px}
+  .twin-phones{flex-direction:column;gap:0}
+  .twin-phones .phone-back,
+  .twin-phones .phone-front{height:auto;width:min(296px, 78vw / var(--kz,1));max-width:none;transform:none;display:none}
+  .twin-phones[data-mob="records"] .phone-back{display:block}
+  .twin-phones[data-mob="today"] .phone-front{display:block}
+  .mobile-toggle{display:inline-flex}
+
+  /* Chapter 4 Leagues on mobile */
+  .leagues-sec{min-height:auto;padding:72px 0}
+  .leagues-sticky{position:static;min-height:auto}
+  .leagues-grid{grid-template-columns:minmax(0, 1fr);gap:30px;text-align:center}
+  .ladder{max-width:340px;margin:0 auto;text-align:left}
+  .ladder-note{margin-left:0;text-align:center}
+
+  /* Chapter 5 Hall of Fame on mobile */
+  .hof-sec{min-height:auto;padding:64px 0}
+  .hof-grid{grid-template-columns:minmax(0, 1fr);text-align:center;gap:28px}
+  .hof-phone-col{order:2}
+
+  /* Chapter 6 Finale on mobile */
+  .finale-sec{min-height:auto;padding:64px 0 28px}
+  .foot-inner{justify-content:center;text-align:center}
+  .foot nav{justify-content:center}
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-duration:0.01ms!important}
+  .reveal{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
-<div class="kl" id="top" data-play="closed">
+<div class="page" id="page">
+
+<!-- Shared SVG icons -->
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
-<symbol id="i-turn" viewBox="0 0 24 24"><g class="hl"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 2.5v4.2h-4.2M6 21.5v-4.2h4.2" stroke-opacity=".12" stroke-width="10"></path><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 2.5v4.2h-4.2M6 21.5v-4.2h4.2" stroke-opacity=".32" stroke-width="5.4"></path></g><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 2.5v4.2h-4.2M6 21.5v-4.2h4.2" stroke="currentColor" stroke-width="1.75"></path></symbol>
-<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"></path></symbol>
-<symbol id="i-cw" viewBox="-2 -2 28 28"><path d="M4.6 15.4A7.4 7.4 0 1 1 19.3 15.4M24.2 11.6L19.3 15.4L15.7 10.4"></path></symbol>
-<symbol id="i-ccw" viewBox="-2 -2 28 28"><path d="M19.4 15.4A7.4 7.4 0 1 0 4.7 15.4M-0.2 11.6L4.7 15.4L8.3 10.4"></path></symbol>
-<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"></path></symbol>
+  <symbol id="i-play-fill" viewBox="0 0 24 24"><path d="M7.5 5.2v13.6L18.8 12z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-cw" viewBox="-2 -2 28 28"><path d="M4.6 15.4A7.4 7.4 0 1 1 19.3 15.4M24.2 11.6L19.3 15.4L15.7 10.4"/></symbol>
+  <symbol id="i-ccw" viewBox="-2 -2 28 28"><path d="M19.4 15.4A7.4 7.4 0 1 0 4.7 15.4M-0.2 11.6L4.7 15.4L8.3 10.4"/></symbol>
+  <symbol id="i-turn" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 2.5v4.2h-4.2M6 21.5v-4.2h4.2"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4.5a1.5 1.5 0 0 0-1.5 1.5v1A3.5 3.5 0 0 0 6.5 12H7M17 6h2.5A1.5 1.5 0 0 1 21 7.5v1A3.5 3.5 0 0 1 17.5 12H17"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10.2 5.2 7.5 4.8 4.5 5.4v12.8c3-.6 5.7-.2 7.5 1.1m0-12.8c1.8-1.3 4.5-1.7 7.5-1.1v12.8c-3-.6-5.7-.2-7.5 1.1m0-12.8v12.8"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8.5A2 2 0 0 1 6 6.5h2.2l1.4-2h4.8l1.4 2H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9z"/><circle cx="12" cy="13" r="3.2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9.6 9.6a2.4 2.4 0 1 1 3.7 2c-.8.5-1.3 1-1.3 2"/><circle cx="12" cy="16.5" r=".7" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5zM21 9l-6 6M15 9l6 6"/></symbol>
+  <symbol id="i-sound-on" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.8a9 9 0 0 1 0 12.4"/></symbol>
+  <symbol id="i-sb-sig" viewBox="0 0 28 12"><rect x="1" y="7" width="2.2" height="4" rx="0.8" fill="currentColor" stroke="none"/><rect x="4.5" y="5" width="2.2" height="6" rx="0.8" fill="currentColor" stroke="none"/><rect x="8" y="3" width="2.2" height="8" rx="0.8" fill="currentColor" stroke="none"/><rect x="11.5" y="1" width="2.2" height="10" rx="0.8" fill="currentColor" stroke="none"/><rect x="16.5" y="2" width="9.5" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="18" y="3.5" width="6.5" height="5" rx="0.9" fill="currentColor" stroke="none"/><rect x="26.5" y="4.2" width="1.2" height="3.6" rx="0.6" fill="currentColor" stroke="none"/></symbol>
 </svg>
 
-<header class="top">
-<a class="brand" href="#top" aria-label="Kubelo, back to top"><img src="site/favicon.svg" width="40" height="40" alt=""><span class="wm">KUBELO</span></a>
+<!-- Fixed seamless living Nordic-to-orbital atmosphere (zero-grain WebGL Aurora + Retina starfield) -->
+<div class="sky-stage" id="sky-stage" data-stars="sea" aria-hidden="true">
+  <div class="atmo atmo-sea on" data-atmo="sea"><picture><source media="(min-width: 900px) and (pointer: fine), (min-width: 900px) and (min-aspect-ratio: 1/1)" srcset="site/sky/sky-horizon-custom.webp"><img src="site/sky/sky-horizon-custom-p.webp" alt=""></picture></div>
+  <div class="atmo atmo-clouds" data-atmo="clouds"><img data-sky-src="site/sky/sky-summit-custom.webp" alt=""></div>
+  <div class="atmo atmo-aurora" data-atmo="aurora"><img data-sky-src="site/sky/sky-summit-custom.webp" alt=""><canvas class="aurora-gl" id="aurora-gl"></canvas></div>
+  <div class="atmo atmo-space" data-atmo="space"></div>
+  <div class="atmo atmo-earth" data-atmo="earth"><img data-sky-src="site/sky/sky-zenith-custom.webp" alt=""></div>
+  <div class="atmo atmo-rise" data-atmo="rise"><img data-sky-src="site/sky/sky-sunrise-custom.webp" alt=""></div>
+  <canvas class="stars-canvas" id="stars-canvas"></canvas>
+</div>
+
+<!-- Header -->
+<header class="topbar" id="topbar">
+  <div class="topbar-pad">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="Kubelo, back to top">
+      <img src="site/favicon.svg" width="28" height="28" alt="">
+      <span class="wm">KUBELO</span>
+    </a>
+    <div class="top-right">
+      <a class="nav-play" href="/play/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play-fill"/></svg>
+        Play
+      </a>
+    </div>
+  </div>
+  </div>
+  <div class="scroll-rail" id="scroll-rail" aria-hidden="true"></div>
 </header>
 
-<main>
-<section class="hero" aria-labelledby="h-hero">
-<div class="night" aria-hidden="true"><img src="site/sky-night-l.webp" width="1920" height="1200" alt="" decoding="async" fetchpriority="high"></div>
-<figure class="film" id="film">
-<picture><source media="(min-width: 900px) and (pointer: fine), (min-width: 900px) and (min-aspect-ratio: 1/1)" srcset="site/hand-natt-1600.webp"><img src="site/hand-natt-800.webp" width="800" height="800" alt="A hand holds up a real, scrambled cube, and a thin frame marks its outline." decoding="async" fetchpriority="high"></picture>
-<svg class="lock" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<g class="hull"><polygon class="c" points="240,254 447,209 630,270 602,494 409,615 253,476"></polygon><polygon class="l" points="240,254 447,209 630,270 602,494 409,615 253,476"></polygon></g>
-<g class="edges"><path class="c" d="M408 341L240 254M408 341L630 270M408 341L409 615"></path><path class="l" d="M408 341L240 254M408 341L630 270M408 341L409 615"></path></g>
-</svg>
-</figure>
-<div class="words">
-<h1 id="h-hero"><span>Solve in the app</span> <span>or connect</span> <span>a smart cube.</span></h1>
-<p class="lead">Compete in weekly leagues and Today's cube, or duel a friend.</p>
-<div class="cta">
-<a class="btn" href="/play/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"></use></svg>Play in your browser</a>
-<a class="go play-closed" href="/tester/" aria-describedby="tester-note"><span>Become a tester</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-<a class="badge play-open" href="https://play.google.com/store/apps/details?id=app.kubelo"><img src="site/google-play-badge.png" width="165" height="64" alt="Get it on Google Play" loading="lazy"></a>
-</div>
-<p class="note play-closed" id="tester-note">Try the app early on Android or iPhone. It's free.</p>
-</div>
-</section>
-
-<div class="screen">
-<div class="plate">
-<div class="sky" aria-hidden="true"><img data-src="site/natt-plate-p.webp" data-wide="site/sky-night-l.webp" alt="" decoding="async"></div>
-<div class="cube grab" id="twin" tabindex="0" role="group" aria-label="The same cube on screen in Kubelo, with every color in the same place as on the real cube. It solves itself, one move at a time, and an arrow shows each move before it happens. Drag sideways to turn it yourself, or use the arrow keys." aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown">
-<img class="poster" data-src="site/b-cube-480.webp" data-wide="site/b-cube-1200.webp" width="480" height="480" alt="" draggable="false">
-<canvas></canvas>
-<svg class="mv" viewBox="0 0 1000 1000" aria-hidden="true"><path class="mv-c" d=""></path><path class="mv-l" d=""></path></svg>
-</div>
-<div class="help" aria-hidden="true">
-<div class="cell"><svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg><i></i></div>
-<div class="cell"><svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg><i></i></div>
-<div class="cell"><svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg><i></i></div>
-<div class="cell"><svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"></use></svg><i></i></div>
-</div>
-<p class="hint" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><use href="#i-turn"></use></svg><span>Drag to turn</span></p>
-</div>
-<div class="texts">
-<section class="t" aria-labelledby="h-scan">
-<h2 id="h-scan">Your own cube, on the screen.</h2>
-<p>Show the camera each side of your real cube. Kubelo builds the same cube on the screen, and Help shows you how to solve it, one move at a time.</p>
-</section>
-<section class="t" aria-labelledby="h-help">
-<h2 id="h-help">Stuck? Press Help.</h2>
-<p>Help shows the next move and tells you if you turned the wrong side. Press Undo and keep going.</p>
-</section>
-</div>
+<!-- Quiet right-edge editorial chapter navigation (>= 1280px) -->
+<div class="rail-box">
+<nav class="chapter-rail" aria-label="Chapters">
+  <a class="ch-dot on" href="#hero" data-ch="hero"><span>Home</span><i></i></a>
+  <a class="ch-dot" href="#how" data-ch="how"><span>Scan &amp; Help</span><i></i></a>
+  <a class="ch-dot" href="#records" data-ch="records"><span>Records</span><i></i></a>
+  <a class="ch-dot" href="#leagues" data-ch="leagues"><span>Leagues</span><i></i></a>
+  <a class="ch-dot" href="#hof" data-ch="hof"><span>Hall of Fame</span><i></i></a>
+  <a class="ch-dot" href="#start" data-ch="start"><span>Play</span><i></i></a>
+</nav>
 </div>
 
-<div class="three">
-<section aria-labelledby="h-learn">
-<div class="vis"><div class="still steps" id="steps" role="img" aria-label="Four cubes in a row, from scrambled to solved."><canvas></canvas></div></div>
-<h2 id="h-learn">Solve your first cube.</h2>
-<p class="body">An on-screen guide shows you each step, and you make every move yourself.</p>
-</section>
-<section aria-labelledby="h-time">
-<div class="vis"><p class="clock num" id="clock" role="img" aria-label="A timer that counts seconds and hundredths.">0<span class="sep">.</span>00</p></div>
-<h2 id="h-time">Time your solves.</h2>
-<p class="body">Use the timer with a real cube and track your averages in Records. Send a friend a cube as a link and see who's faster. Connect a GAN smart cube and the cube on screen follows every turn.</p>
-</section>
-<section aria-labelledby="h-league">
-<div class="vis"><ol class="rail" id="rail" aria-label="The five leagues, from the lowest to the highest"><li>Sea</li><li>Clouds</li><li>Sky</li><li>Orbit</li><li>Stars</li><li class="you" aria-hidden="true"></li></ol></div>
-<h2 id="h-league">Weekly leagues.</h2>
-<p class="body">Play a round of five, and your average sets your league, from Sea to Stars. Every posted solve is replayed and checked. Every day, Today's cube gives everyone the same scramble.</p>
-</section>
-</div>
+<div class="kl">
+<main id="top">
 
-<section class="end" aria-labelledby="h-end">
-<figure class="film">
-<img data-src="site/hand-natt-naer-800.webp" data-wide="site/hand-natt-naer-1600.webp" width="800" height="800" alt="The same cube in the same hand, up close." decoding="async">
-<noscript><img src="site/hand-natt-naer-800.webp" width="800" height="800" alt="The same cube in the same hand, up close."></noscript>
-</figure>
-<div class="say">
-<h2 id="h-end"><span>Free.</span> <span>No account.</span> <span>No ads.</span></h2>
-<div class="row">
-<a class="btn" href="/play/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"></use></svg>Play in your browser</a>
-<a class="go play-closed" href="/tester/"><span>Become a tester</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-<a class="badge play-open" href="https://play.google.com/store/apps/details?id=app.kubelo"><img src="site/google-play-badge.png" width="165" height="64" alt="Get it on Google Play" loading="lazy"></a>
-</div>
-</div>
+<!-- ================= CHAPTER 1: HERO ================= -->
+<section class="hero" id="hero" data-sky="sea" aria-labelledby="h-hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <h1 class="display hero-in hero-in-1" id="h-hero">From your first solve to your fastest.</h1>
+        <p class="lead hero-in hero-in-2">Solve on the screen, scan your real cube, or connect a GAN smart cube. Free. No account. No ads.</p>
+        <div class="cta-row hero-in hero-in-3">
+          <a class="btn-primary" href="/play/">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play-fill"/></svg>
+            Play in your browser
+          </a>
+          <a class="btn-link" href="/tester/">
+            <span>Become a tester</span>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+        </div>
+        <p class="cta-note hero-in hero-in-3">Try the app early on Android or iPhone. It’s free.</p>
+      </div>
+
+      <div class="hero-phone-col hero-in-phone" id="hero-phone-col">
+        <div class="hero-halo" aria-hidden="true"></div>
+        <!-- Hardware 1: iPhone 16 Pro (Dark Titanium) -->
+        <div class="phone phone-iphone" id="hero-phone">
+          <div class="hw-btns" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="phone-screen">
+            <div class="phone-island" aria-hidden="true"></div>
+            <div class="phone-sb" aria-hidden="true">
+              <span>9:41</span>
+              <span class="sb-icons"><svg viewBox="0 0 28 12" style="width:26px;height:11px"><use href="#i-sb-sig"/></svg></span>
+            </div>
+            <div class="app-home" id="app-home">
+              <img class="app-home-bg" src="site/sky/sky-dusk-p.webp" alt="">
+              <div class="app-home-top">
+                <span class="app-home-wm">KUBELO</span>
+                <div class="app-home-icons">
+                  <button type="button" id="phone-act-trophy" aria-label="Play Kubelo here"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trophy"/></svg></button>
+                  <button type="button" id="phone-act-menu" aria-label="Play Kubelo here"><svg class="ic" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button>
+                </div>
+              </div>
+              <div class="hero-clock" id="hero-clock" aria-live="off">0.00</div>
+
+              <!-- 3D CUBE -->
+              <div class="live-stage" id="hero-cube" tabindex="0" role="group" aria-label="3D cube. Drag any layer to turn it, or use the arrow keys.">
+                <img class="cube-still" src="site/hero-still.webp" width="600" height="600" alt="" decoding="async">
+                <canvas></canvas>
+                <div class="grip"></div>
+              </div>
+
+              <div class="twist-pill" aria-hidden="true">
+                <svg class="ic" viewBox="0 0 24 24"><use href="#i-turn"/></svg>
+                <span>Turn the cube</span>
+              </div>
+
+              <p class="app-home-copy">Learn on the screen, or scan your real cube.</p>
+
+              <div class="app-home-bar" role="group" aria-label="App controls">
+                <button type="button" class="app-act" id="phone-act-play" aria-label="Play">
+                  <span class="ico"><svg class="ic" viewBox="0 0 24 24"><use href="#i-cube"/></svg></span>
+                  <span>Play</span>
+                </button>
+                <button type="button" class="app-act main" id="phone-act-start" aria-label="Go to Learn">
+                  <span class="ico"><svg class="ic" viewBox="0 0 24 24"><use href="#i-book"/></svg></span>
+                  <span>Start</span>
+                </button>
+                <button type="button" class="app-act" id="phone-act-scan" aria-label="Go to Scan">
+                  <span class="ico"><svg class="ic" viewBox="0 0 24 24"><use href="#i-cam"/></svg></span>
+                  <span>Scan</span>
+                </button>
+              </div>
+            </div>
+            <!-- On-demand kubelo.app/play/ inside iPhone 16 Pro (loaded lazily on click) -->
+            <div class="hero-live-app" id="hero-live-app" aria-hidden="true">
+              <div class="hero-live-wrap" id="hero-live-wrap">
+                <div class="hero-live-loader" id="hero-live-loader">
+                  <div class="hero-live-spinner"></div>
+                  <span>Opening Kubelo…</span>
+                </div>
+              </div>
+            </div>
+            <div class="phone-homebar" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="phone-caption" id="hero-caption-native">
+          <span id="hero-status">Drag to turn</span>
+          <button type="button" class="mini-action accent" id="hero-open-live">Try the full app</button>
+          <button type="button" class="mini-action" id="hero-reset">Reset</button>
+          <button type="button" class="mini-action" id="hero-mix">Scramble</button>
+          <button type="button" class="mini-sound" id="hero-sound-toggle" aria-pressed="false" aria-label="Sound when the cube turns" title="Sound">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-sound-off"/></svg>
+          </button>
+        </div>
+        <div class="phone-caption" id="hero-caption-live" style="display:none">
+          <span>Playing Kubelo</span>
+          <a class="mini-action accent" href="/play/" target="_blank" rel="noopener">⤢ Fullscreen</a>
+          <button type="button" class="mini-action" id="hero-close-live">✕ Back</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
+
+<!-- ================= CHAPTER 2: SCAN · HELP · LEARN ================= -->
+<section class="trio" data-sky="sea" id="how" aria-label="Scan, Help and Learn">
+  <div class="wrap">
+    <div class="trio-grid">
+      <div class="trio-steps" id="trio-steps">
+        <article class="trio-step active" data-trio="0">
+          <span class="eyebrow"><i></i>01 · Scan</span>
+          <h2 class="chapter-h2">Show the camera your cube.</h2>
+          <p class="lead">A few photos, and Kubelo builds your cube on the screen. Photos are never stored or shared.</p>
+        </article>
+
+        <article class="trio-step" data-trio="1">
+          <span class="eyebrow"><i></i>02 · Help</span>
+          <h2 class="chapter-h2">Stuck? Help shows the next move.</h2>
+          <p class="lead">One turn at a time, drawn on the cube on your screen. Make a wrong turn, and Help shows you the way back. Try it on the cube.</p>
+        </article>
+
+        <article class="trio-step" data-trio="2">
+          <span class="eyebrow"><i></i>03 · Learn</span>
+          <h2 class="chapter-h2">Or learn the whole solve.</h2>
+          <p class="lead">Learn goes one step at a time and shows only the pieces that matter. You make every move yourself.</p>
+        </article>
+      </div>
+
+      <div class="trio-phone-wrap">
+        <div class="step-pills" role="tablist" aria-label="App features">
+          <button type="button" class="step-pill on" data-trio-btn="0">Scan</button>
+          <button type="button" class="step-pill" data-trio-btn="1">Help</button>
+          <button type="button" class="step-pill" data-trio-btn="2">Learn</button>
+        </div>
+
+        <!-- Hardware 2: Samsung Galaxy S25 Ultra (Squared Machined Titanium) -->
+        <div class="phone phone-galaxy" id="trio-phone">
+          <div class="hw-btns" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="phone-screen">
+            <div class="phone-pinhole" aria-hidden="true"></div>
+            <div class="phone-sb" aria-hidden="true">
+              <span>12:45</span>
+              <span class="sb-icons"><svg viewBox="0 0 28 12" style="width:25px;height:10px"><use href="#i-sb-sig"/></svg></span>
+            </div>
+
+            <!-- 0: Scan -->
+            <div class="screen-layer on" data-trio-screen="0">
+              <div class="phone-shot-frame" style="background:#020d21">
+                <div class="phone-shot-safe" style="background:#020d21"></div>
+                <img class="phone-shot" data-src="site/screens/scan-utg2.webp" decoding="async" alt="A real scrambled cube on a table inside Kubelo’s camera scanner, with the hint “Turn it over.”">
+              </div>
+            </div>
+
+            <!-- 1: Help -->
+            <div class="screen-layer" data-trio-screen="1">
+              <div class="help-ui">
+                <img class="help-bg" data-src="site/sky/sky-dusk-p.webp" alt="" decoding="async">
+                <div class="help-top" aria-hidden="true">
+                  <svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg>
+                  <div class="help-clock"><b id="help-clock-val">0.00</b><small>with Help</small></div>
+                  <div style="display:flex;gap:12px">
+                    <svg class="ic" viewBox="0 0 24 24"><use href="#i-trophy"/></svg>
+                    <svg class="ic" viewBox="0 0 24 24"><use href="#i-dots"/></svg>
+                  </div>
+                </div>
+
+                <div class="help-stage" id="help-cube" tabindex="0" role="group" aria-label="Help demo. The arrow shows the next move. Drag a layer to try it.">
+                  <canvas></canvas>
+                  <div class="grip"></div>
+                  <svg class="mv" viewBox="0 0 1000 1000" aria-hidden="true">
+                    <path class="mv-c" d=""></path>
+                    <path class="mv-l" d=""></path>
+                  </svg>
+                </div>
+
+                <p class="help-label" id="help-status">Follow the next move.</p>
+                <div class="help-row" id="help-row" aria-hidden="true">
+                  <div class="cell"><svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"/></svg><i></i></div>
+                  <div class="cell"><svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"/></svg><i></i></div>
+                  <div class="cell"><svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"/></svg><i></i></div>
+                  <div class="cell"><svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"/></svg><i></i></div>
+                </div>
+                <div class="scan-help-btn" aria-hidden="true">
+                  <svg class="ic" viewBox="0 0 24 24"><use href="#i-help"/></svg>
+                  <span>Help</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2: Learn -->
+            <div class="screen-layer" data-trio-screen="2">
+              <div class="phone-shot-frame" style="background:linear-gradient(90deg,#262032,#1f1c31,#161931)">
+                <div class="phone-shot-safe" style="background:linear-gradient(90deg,#262032,#1f1c31,#161931)"></div>
+                <img class="phone-shot" data-src="site/screens/2-guide-steg1.webp" decoding="async" alt="Kubelo Learn guide, Step 1 Daisy">
+              </div>
+            </div>
+            <div class="phone-homebar" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="phone-caption"><span id="trio-caption">Real camera scan.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHAPTER 3: RECORDS & TODAY'S CUBE ================= -->
+<section class="records-sec" id="records" data-sky="sea" aria-labelledby="h-records">
+  <div class="wrap">
+    <div class="records-grid">
+      <div class="twin-phones reveal" id="twin-phones" data-mob="records">
+        <!-- Hardware 3a: Google Pixel 9 Pro -->
+        <div class="phone phone-pixel phone-back">
+          <div class="hw-btns" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="phone-screen">
+            <div class="phone-pinhole" aria-hidden="true"></div>
+            <div class="phone-sb" aria-hidden="true">
+              <span>12:45</span>
+              <span class="sb-icons"><svg viewBox="0 0 28 12" style="width:24px;height:10px"><use href="#i-sb-sig"/></svg></span>
+            </div>
+            <div class="phone-shot-frame" style="background:linear-gradient(90deg,#11377f,#11377e,#153980)">
+              <div class="phone-shot-safe" style="background:linear-gradient(90deg,#11377f,#11377e,#153980)"></div>
+              <img class="phone-shot" data-src="site/screens/5-rom-utg2.webp" decoding="async" alt="Kubelo’s Records room over the sea at dusk, with Today’s cube, an example Hall of Fame, You and Your league.">
+            </div>
+            <span class="hof-example-tag phone-example" aria-hidden="true">Example</span>
+            <div class="phone-homebar" aria-hidden="true"></div>
+          </div>
+        </div>
+        <!-- Hardware 3b: iPhone 16 Pro -->
+        <div class="phone phone-iphone phone-iphone-warm phone-front">
+          <div class="hw-btns" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="phone-screen">
+            <div class="phone-island" aria-hidden="true"></div>
+            <div class="phone-sb" aria-hidden="true">
+              <span>9:41</span>
+              <span class="sb-icons"><svg viewBox="0 0 28 12" style="width:25px;height:10px"><use href="#i-sb-sig"/></svg></span>
+            </div>
+            <div class="phone-shot-frame" style="background:linear-gradient(90deg,#6f6ba7,#5960a6,#3b54a5)">
+              <div class="phone-shot-safe" style="background:linear-gradient(90deg,#6f6ba7,#5960a6,#3b54a5)"></div>
+              <img class="phone-shot" data-src="site/screens/6-today.webp" decoding="async" alt="Today’s cube in Kubelo, over a golden sea">
+            </div>
+            <div class="phone-homebar" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="mobile-toggle" role="tablist" aria-label="Switch app screen">
+          <button type="button" class="on" data-mob-btn="records">Records</button>
+          <button type="button" data-mob-btn="today">Today’s cube</button>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <span class="eyebrow"><i></i>Records &amp; Today’s cube</span>
+        <h2 class="chapter-h2" id="h-records">One scramble a day, the same for everyone.</h2>
+        <p class="lead">Or send a friend a cube as a link and see who’s faster.</p>
+        <p class="lead">Your times, your averages and your league, all in one place.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHAPTER 4: WEEKLY LEAGUES ================= -->
+<section class="leagues-sec" id="leagues" data-sky="sea" aria-labelledby="h-leagues">
+  <div class="leagues-sticky">
+    <div class="wrap">
+      <div class="leagues-grid">
+        <div>
+          <span class="eyebrow"><i></i>Weekly leagues <span class="alt-sep">·</span> <span class="alt-readout" id="alt-readout">0 KM</span></span>
+          <h2 class="chapter-h2" id="h-leagues">Your average of five sets your league.</h2>
+          <p class="lead">Every posted solve is replayed and checked. Climb from Horizon to Zenith, through Summit, Aurora and Orbit.</p>
+        </div>
+
+        <div class="ladder-wrap" data-tier="0">
+          <div class="ladder-fill" id="ladder-fill" aria-hidden="true"></div>
+          <ol class="ladder" id="ladder" aria-label="The five weekly leagues">
+            <li>
+              <button type="button" class="ladder-item" data-league="4" data-league-sky="earth">
+                <span class="lg-name">Zenith</span>
+                <span class="lg-req">under 15 seconds</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="ladder-item" data-league="3" data-league-sky="space">
+                <span class="lg-name">Orbit</span>
+                <span class="lg-req">under 30 seconds</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="ladder-item" data-league="2" data-league-sky="aurora">
+                <span class="lg-name">Aurora</span>
+                <span class="lg-req">under 1 minute</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="ladder-item" data-league="1" data-league-sky="clouds">
+                <span class="lg-name">Summit</span>
+                <span class="lg-req">under 2 minutes</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="ladder-item active" data-league="0" data-league-sky="sea">
+                <span class="lg-name">Horizon</span>
+                <span class="lg-req">a round of 5</span>
+              </button>
+            </li>
+          </ol>
+          <p class="ladder-note">Times for the 3×3 on the screen.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHAPTER 5: HALL OF FAME ================= -->
+<section class="hof-sec" id="hof" data-sky="earth" aria-labelledby="h-hof">
+  <div class="wrap">
+    <div class="hof-grid">
+      <div class="hof-phone-col reveal">
+        <!-- Hardware 4: Samsung Galaxy S25 Ultra -->
+        <div class="phone phone-galaxy earth-kiss" id="hof-phone">
+          <div class="hw-btns" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="phone-screen">
+            <div class="phone-pinhole" aria-hidden="true"></div>
+            <div class="phone-sb" aria-hidden="true">
+              <span>12:45</span>
+              <span class="sb-icons"><svg viewBox="0 0 28 12" style="width:25px;height:10px"><use href="#i-sb-sig"/></svg></span>
+            </div>
+            <div class="phone-shot-frame" style="background:#09235d">
+              <div class="phone-shot-safe" style="background:#09235d"></div>
+              <img class="phone-shot" data-src="site/screens/7-hall-of-fame.webp" decoding="async" alt="Hall of Fame in Kubelo, with an example fastest solve of 9.84 seconds">
+            </div>
+            <button type="button" class="hof-hotspot" id="hof-watch-hotspot" aria-label="Watch the 9.84-second solve again, move by move"></button>
+
+            <!-- Move-by-Move Replay -->
+            <div class="hof-replay" id="hof-replay" aria-hidden="true">
+              <img class="hof-replay-bg" data-src="site/sky/sky-zenith-custom.webp" alt="" decoding="async">
+              <div class="hof-replay-top">
+                <button type="button" class="hof-close" id="hof-close" aria-label="Back to Hall of Fame">
+                  <svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg>
+                </button>
+                <div class="hof-replay-clock">
+                  <b id="hof-timer">0.00</b>
+                  <small id="hof-subtitle">Replay</small>
+                </div>
+                <span class="hof-badge">Example</span>
+              </div>
+              <div class="hof-stage" id="hof-cube">
+                <canvas></canvas>
+              </div>
+              <div class="hof-replay-foot">
+                <div class="hof-prog-track"><div class="hof-prog-bar" id="hof-prog"></div></div>
+                <div class="hof-replay-meta" style="justify-content:center">
+                  <span>Example</span>
+                </div>
+              </div>
+            </div>
+            <div class="phone-homebar" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="phone-caption">
+          <span class="hof-example-tag">Example</span>
+          <button type="button" class="mini-action" id="hof-watch-btn">▷ Watch the replay</button>
+        </div>
+      </div>
+
+      <div class="reveal" style="margin-top:-36px;text-shadow:0 2px 22px rgba(2,6,18,0.92)">
+        <span class="eyebrow"><i></i>Hall of Fame <span class="alt-sep">·</span> <span class="alt-readout">Replays</span></span>
+        <h2 class="chapter-h2" id="h-hof">The fastest solves are in the Hall of Fame.</h2>
+        <p class="lead">Watch the fastest solves again, move by move. Each one has been checked.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHAPTER 6: CLOSING CUBE STAGE + CTA ================= -->
+<section class="finale-sec" id="start" data-sky="rise" aria-labelledby="h-finale">
+  <div class="wrap">
+    <div class="finale-stage-wrap" id="finale-wrap">
+      <div class="finale-glow" aria-hidden="true"></div>
+      <div class="finale-floor" aria-hidden="true"></div>
+      <div class="finale-stage" id="finale-cube" tabindex="0" role="group" aria-label="3D cube. Drag any layer to turn it, or use the arrow keys.">
+        <canvas></canvas>
+        <div class="grip"></div>
+      </div>
+    </div>
+
+    <div class="finale-controls">
+      <p class="finale-hint" id="finale-hint">Drag any layer to turn it.</p>
+      <button type="button" class="mini-sound" id="sound-toggle" aria-pressed="false" aria-label="Sound when the cube turns" title="Sound">
+        <svg class="ic" viewBox="0 0 24 24"><use href="#i-sound-off"/></svg>
+      </button>
+    </div>
+
+    <h2 class="chapter-h2" id="h-finale">Start your first solve.</h2>
+
+    <div class="finale-sign">
+      <img src="site/favicon.svg" width="30" height="30" alt="">
+      <span class="wm">KUBELO</span>
+    </div>
+    <p class="finale-sub">Free. No account. No ads.</p>
+
+    <div class="cta-row">
+      <a class="btn-primary" href="/play/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play-fill"/></svg>
+        Play in your browser
+      </a>
+      <a class="btn-link" href="/tester/">
+        <span>Become a tester</span>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </a>
+    </div>
+    <p class="cta-note">Try the app early on Android or iPhone. It’s free.</p>
+  </div>
+</section>
+
 </main>
 
-<footer class="foot">
-<p class="sign"><img src="site/favicon.svg" width="56" height="56" alt=""><span class="wm" role="img" aria-label="Kubelo">KUBELO</span></p>
-<nav aria-label="About Kubelo"><a href="privacy.html">Privacy</a><a href="leaderboard-rules.html">Leaderboard rules</a><a href="mailto:kontakt@kubelo.app">Contact</a></nav>
-<p class="made">Made in Norway.</p>
-<p class="legal play-open">Google Play and the Google Play logo are trademarks of Google&nbsp;LLC.</p>
+<footer class="foot" data-sky="rise">
+  <div class="wrap">
+    <div class="foot-inner">
+      <nav aria-label="About Kubelo">
+        <a href="privacy.html">Privacy</a>
+        <a href="leaderboard-rules.html">Leaderboard rules</a>
+        <a href="mailto:kontakt@kubelo.app">Contact</a>
+      </nav>
+      <span>Made by Tore Meling.</span>
+    </div>
+  </div>
 </footer>
 </div>
 
-<script src="site/kit.js" defer></script>
+</div>
+
+<script src="site/skyfx.js"></script>
+<script src="site/kit.js"></script>
 <script>
-/* Direction B: the camera's frame finds the real cube (that is CSS alone); further down the same cube stands on the screen and Help plays it home.
-   No third parties, no cookies, nothing stored. ?reduced, ?hold and ?skarp are the page's own switches (kit.js); ?hook gives the tests window.__kubelo. */
-addEventListener('DOMContentLoaded', function () {
+(function () {
   'use strict';
-  var kit = window.KubeloKit, root = document.querySelector('.kl');
-  if (!kit || !root) return;
-  var $ = function (s) { return root.querySelector(s); };
-  if (kit.reduced) root.classList.add('calm');
-  var hook = kit.q.has('hook') ? (window.__kubelo = { kit: kit, cube: null, K: null }) : null;
-  // The wide layout is the page's own width (as @container kl), not the window's.
-  kit.lazy(root.clientWidth >= 900);
-  kit.reveal('.t, .three > section, .end .film, .end .say, .foot .sign');
-  // The cube is not on the first screen, so its script waits until the screen below comes near.
-  var box = $('#twin'), started = false;
-  kit.afterPaint(function () { kit.inView($('.screen'), function (see) {
-    if (!see || started) return; started = true;
-    kit.cubeReady(function (K) {
-      // The cube in the photo: white up and green in front, seen from the corner where the orange side is on the left (a quarter turn from the app's own view).
-      var cube = new kit.Cube(box, { alg: K.ALG.yours, turn: Math.PI / 2, keepView: true, mood: { blue: 1 } });
-      cube.enableTwist(box);
-      var loop = kit.helpLoop({ cube: cube, svg: box.querySelector('.mv'), row: $('.help'), mix: K.ALG.yours, T: { first: 1300, show: 620, turn: 400, gap: 120 } });
-      addEventListener('resize', function () { cube.resize(); });
-      if (hook) { hook.cube = cube; hook.K = K; hook.loop = loop; }
-      var done = false;
-      kit.inView($('#steps'), function (near) {
-        if (!near || done) return; done = true;
-        var L1 = "U R U' R' U' F' U F U2 U F U' F' U' L' U L U' U B U' B' U' R' U R", L2 = "R U R' U R U2 R' U' F R U R' U' F' U2";
-        kit.stills($('#steps'), [{ alg: "F R U' B L' D F' R' U L", cx: .125, cy: .5, S: .285, by: 'w' }, { alg: L1, cx: .375, cy: .5, S: .285, by: 'w' }, { alg: L2, cx: .625, cy: .5, S: .285, by: 'w' }, { alg: '', cx: .875, cy: .5, S: .285, by: 'w' }]);
-      }, '500px');
+  var kit = window.KubeloKit;
+  var topbar = document.getElementById('topbar');
+  // ?hook gives the tests the page's cubes (window.__kubelo).
+  var hook = kit.q.has('hook') ? (window.__kubelo = { kit: kit, K: null, hero: null, help: null, finale: null }) : null;
+  // Narrow means the page's own width, not the window's: on a phone in «Desktop site» the window is 980 px and the page is zoomed back to the phone (build/pc-modus-bit.js).
+  var kl = document.querySelector('.kl');
+  function narrow() { return kl.clientWidth < 920; }
+  // The pictures further down (data-src) are fetched 250 px before they are reached, so the first screen only pays for what it shows.
+  kit.lazy(false);
+
+  // Scroll header polish + delicate ascent progress hairline + GPU sky parallax
+  var scrollRail = document.getElementById('scroll-rail');
+  var skyStage = document.getElementById('sky-stage');
+  function onScrollHeader() {
+    var y = window.scrollY;
+    topbar.classList.toggle('scrolled', y > 16);
+    var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    var frac = kit.clamp01(y / max);
+    if (scrollRail) scrollRail.style.width = (frac * 100).toFixed(2) + '%';
+    if (skyStage && !kit.reduced) skyStage.style.setProperty('--sky-y', (-(frac * 24)).toFixed(1) + 'px');
+  }
+  onScrollHeader();
+  window.addEventListener('scroll', onScrollHeader, { passive: true });
+
+  // Scroll reveal
+  if (!kit.reduced && 'IntersectionObserver' in window) {
+    var revIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); revIO.unobserve(e.target); }
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll('.reveal').forEach(function (el) { revIO.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+  }
+
+  // Living Nordic atmosphere manager (cross-fades skies + live 4K WebGL Aurora + Retina starfield)
+  var skyFX = window.KubeloSkyFX;
+  var auroraFX = skyFX ? skyFX.initAurora(document.getElementById('aurora-gl'), kit.reduced) : { setActive: function () {} };
+  var starsFX = skyFX ? skyFX.initStars(document.getElementById('stars-canvas'), kit.reduced) : { setMode: function () {} };
+  var currentSky = 'sea';
+  starsFX.setMode('sea');
+  // Only the hero's sky loads with the page. The others come when their part of the page is 250 px away, and at the latest when they are shown.
+  function loadSky(name) {
+    document.querySelectorAll('.atmo[data-atmo="' + name + '"] img[data-sky-src]').forEach(function (im) {
+      im.src = im.getAttribute('data-sky-src');
+      im.removeAttribute('data-sky-src');
     });
-  }, '300px'); });
-  kit.clock($('#clock'));
-  // The leagues: your ring moves one league up each time you come by, as far as the stars.
-  var rail = $('#rail'), at = 0;
-  kit.inView(rail, function (see) { if (!see || kit.reduced) return; setTimeout(function () { at = Math.min(4, at + 1); rail.style.setProperty('--step', at); }, 500); }, '-20% 0px');
-});
+  }
+  var skiesFor = { leagues: ['clouds', 'aurora', 'earth'], hof: ['earth'], start: ['rise'] };
+  Object.keys(skiesFor).forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) kit.inView(el, function (see) { if (see) skiesFor[id].forEach(loadSky); }, '250px');
+  });
+  function setSky(name) {
+    if (!name || name === currentSky) return;
+    currentSky = name;
+    loadSky(name);
+    document.querySelectorAll('.atmo').forEach(function (a) {
+      a.classList.toggle('on', a.getAttribute('data-atmo') === name);
+    });
+    auroraFX.setActive(name === 'aurora');
+    starsFX.setMode(name);
+    if (skyStage) {
+      var st = name === 'clouds' ? 'clouds' : name === 'aurora' ? 'aurora' : (name === 'space' || name === 'earth' || name === 'rise') ? 'deep' : 'sea';
+      skyStage.setAttribute('data-stars', st);
+    }
+  }
+
+  // Tactile specular magnetic response on primary CTA buttons (desktop fine pointer only)
+  if (!kit.reduced && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.btn-primary').forEach(function (btn) {
+      btn.addEventListener('pointermove', function (e) {
+        var r = btn.getBoundingClientRect();
+        var mx = ((e.clientX - r.left) / r.width) * 100;
+        var my = ((e.clientY - r.top) / r.height) * 100;
+        btn.style.setProperty('--mx', mx.toFixed(1) + '%');
+        btn.style.setProperty('--my', my.toFixed(1) + '%');
+        var dx = ((e.clientX - r.left) / r.width - 0.5) * 5;
+        var dy = ((e.clientY - r.top) / r.height - 0.5) * 3.5;
+        btn.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + (dy - 1.5).toFixed(1) + 'px,0)';
+      });
+      btn.addEventListener('pointerleave', function () { btn.style.transform = ''; });
+    });
+  }
+
+  // Chapter 2: Scan · Help · Learn controller
+  var activeTrio = 0, helpCtrl = null;
+  var trioCaption = document.getElementById('trio-caption');
+  var trioCaptions = [
+    'Real camera scan.',
+    'Help adapts when you turn the cube.',
+    'Learn goes one step at a time.'
+  ];
+  function setTrio(idx) {
+    activeTrio = idx;
+    document.querySelectorAll('.trio-step').forEach(function (el) {
+      el.classList.toggle('active', Number(el.getAttribute('data-trio')) === idx);
+    });
+    document.querySelectorAll('[data-trio-screen]').forEach(function (el) {
+      el.classList.toggle('on', Number(el.getAttribute('data-trio-screen')) === idx);
+    });
+    document.querySelectorAll('[data-trio-btn]').forEach(function (el) {
+      el.classList.toggle('on', Number(el.getAttribute('data-trio-btn')) === idx);
+    });
+    if (trioCaption) trioCaption.textContent = trioCaptions[idx] || '';
+    if (helpCtrl) helpCtrl.setActive(idx === 1);
+  }
+  document.querySelectorAll('[data-trio-btn]').forEach(function (btn) {
+    btn.addEventListener('click', function () { setTrio(Number(btn.getAttribute('data-trio-btn'))); });
+  });
+  document.querySelectorAll('.trio-step').forEach(function (st) {
+    st.addEventListener('click', function () { setTrio(Number(st.getAttribute('data-trio'))); });
+  });
+  if ('IntersectionObserver' in window) {
+    var trioIO = new IntersectionObserver(function (es) {
+      if (narrow()) return;
+      es.forEach(function (e) {
+        if (e.isIntersecting) setTrio(Number(e.target.getAttribute('data-trio')));
+      });
+    }, { rootMargin: '-38% 0px -38% 0px', threshold: 0.01 });
+    document.querySelectorAll('.trio-step').forEach(function (el) { trioIO.observe(el); });
+  }
+
+  // Chapter 3 mobile switcher (Records vs Today's cube)
+  var twin = document.getElementById('twin-phones');
+  document.querySelectorAll('[data-mob-btn]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var m = btn.getAttribute('data-mob-btn');
+      twin.setAttribute('data-mob', m);
+      document.querySelectorAll('[data-mob-btn]').forEach(function (b) {
+        b.classList.toggle('on', b === btn);
+      });
+    });
+  });
+
+  // Chapter 4: Weekly Leagues ascent (scroll + click + exact dot-center rail fill + live altitude telemetry)
+  var leaguesSec = document.getElementById('leagues');
+  var ladderFill = document.getElementById('ladder-fill');
+  var altReadout = document.getElementById('alt-readout');
+  var leagueItems = Array.prototype.slice.call(document.querySelectorAll('.ladder-item'));
+  var leagueSkies = ['sea', 'clouds', 'aurora', 'space', 'earth'];
+  var leagueAlts = ['0 KM', '12 KM', '120 KM', '400 KM', 'ZENITH'];
+  var manualLeagueLock = 0;
+
+  var ladderWrap = document.querySelector('.ladder-wrap');
+  var activeLeagueIdx = 0;
+  var altNums = [0, 12, 120, 400, 400];
+  var curAltVal = 0, altRaf = 0;
+  function animateAlt(idx) {
+    if (!altReadout) return;
+    if (altRaf) { cancelAnimationFrame(altRaf); altRaf = 0; }
+    if (idx === 4 || kit.reduced) {
+      curAltVal = altNums[idx];
+      altReadout.textContent = leagueAlts[idx];
+      return;
+    }
+    var from = curAltVal, to = altNums[idx], t0 = performance.now();
+    (function tick(now) {
+      var k = kit.clamp01((now - t0) / 300);
+      var e = 1 - Math.pow(1 - k, 3);
+      curAltVal = from + (to - from) * e;
+      altReadout.textContent = Math.round(curAltVal) + ' KM';
+      if (k < 1) altRaf = requestAnimationFrame(tick);
+      else { curAltVal = to; altReadout.textContent = leagueAlts[idx]; altRaf = 0; }
+    })(t0);
+  }
+  function syncLadderRail() {
+    if (!ladderWrap || !leagueItems.length) return;
+    var wr = ladderWrap.getBoundingClientRect();
+    var topBtn = leagueItems[0], baseBtn = leagueItems[leagueItems.length - 1], activeBtn = null;
+    leagueItems.forEach(function (b) { if (Number(b.getAttribute('data-league')) === activeLeagueIdx) activeBtn = b; });
+    if (!topBtn || !baseBtn || !activeBtn) return;
+    var tr = topBtn.getBoundingClientRect(), br = baseBtn.getBoundingClientRect(), ar = activeBtn.getBoundingClientRect();
+    var rTop = Math.max(0, (tr.top + tr.height / 2) - wr.top);
+    var rBot = Math.max(0, wr.bottom - (br.top + br.height / 2));
+    ladderWrap.style.setProperty('--rail-top', rTop.toFixed(1) + 'px');
+    ladderWrap.style.setProperty('--rail-bottom', rBot.toFixed(1) + 'px');
+    if (ladderFill) {
+      var h = Math.max(0, (br.top + br.height / 2) - (ar.top + ar.height / 2));
+      ladderFill.style.height = h.toFixed(1) + 'px';
+    }
+  }
+  function setLeague(idx, updateSky) {
+    idx = Math.max(0, Math.min(4, idx));
+    var changed = idx !== activeLeagueIdx;
+    activeLeagueIdx = idx;
+    if (ladderWrap) ladderWrap.setAttribute('data-tier', String(idx));
+    leagueItems.forEach(function (btn) {
+      var n = Number(btn.getAttribute('data-league'));
+      btn.classList.toggle('active', n === idx);
+      btn.classList.toggle('passed', n < idx);
+    });
+    syncLadderRail();
+    if (changed || (altReadout && !altReadout.textContent)) animateAlt(idx);
+    if (updateSky) setSky(leagueSkies[idx]);
+  }
+  window.addEventListener('resize', syncLadderRail);
+  setTimeout(syncLadderRail, 60);
+  leagueItems.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      manualLeagueLock = performance.now() + 2500;
+      setLeague(Number(btn.getAttribute('data-league')), true);
+    });
+  });
+
+  // Subtle opposing depth parallax on Chapter 3 twin phones (desktop only)
+  function syncTwinDepth() {
+    if (!twin || kit.reduced || narrow()) return;
+    var r = twin.getBoundingClientRect(), vh = window.innerHeight || 800;
+    if (r.bottom < -80 || r.top > vh + 80) return;
+    var p = ((r.top + r.height / 2) / vh) - 0.5;
+    twin.style.setProperty('--twin-y', (p * 18).toFixed(1) + 'px');
+  }
+  window.addEventListener('scroll', syncTwinDepth, { passive: true });
+  syncTwinDepth();
+
+  // Unified atmosphere + right-edge editorial chapter rail scroll sync
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-sky], footer[data-sky]'));
+  var chDots = Array.prototype.slice.call(document.querySelectorAll('.ch-dot[data-ch]'));
+  var chSecs = chDots.map(function (d) { return document.getElementById(d.getAttribute('data-ch')); });
+  function syncAtmosphere() {
+    var vh = window.innerHeight || 800;
+    var mid = vh * 0.48;
+    for (var j = chSecs.length - 1; j >= 0; j--) {
+      if (chSecs[j] && chSecs[j].getBoundingClientRect().top <= mid) {
+        chDots.forEach(function (d, idx) { d.classList.toggle('on', idx === j); });
+        break;
+      }
+    }
+    var lr = leaguesSec.getBoundingClientRect();
+    if (lr.top < vh * 0.55 && lr.bottom > vh * 0.35) {
+      if (performance.now() > manualLeagueLock) {
+        var span = Math.max(1, lr.height - vh * 0.72);
+        var p = kit.clamp01((-lr.top + vh * 0.28) / span);
+        setLeague(Math.round(p * 4), true);
+      }
+      return;
+    }
+    for (var i = sections.length - 1; i >= 0; i--) {
+      var r = sections[i].getBoundingClientRect();
+      if (r.top <= mid && r.bottom >= mid * 0.3) {
+        setSky(sections[i].getAttribute('data-sky'));
+        return;
+      }
+    }
+  }
+  window.addEventListener('scroll', syncAtmosphere, { passive: true });
+  syncAtmosphere();
+
+  // Tactile Web Audio synthesizer (OFF until visitor turns it on)
+  var soundOn = false, audioCtx = null, noiseBuf = null;
+  var soundBtn = document.getElementById('sound-toggle');
+  function ensureAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (!noiseBuf) {
+      var len = Math.floor(audioCtx.sampleRate * 0.04);
+      noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      var ch = noiseBuf.getChannelData(0);
+      for (var i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
+    }
+    return audioCtx;
+  }
+  function playClick() {
+    if (!soundOn) return;
+    try {
+      var ctx = ensureAudio(); if (!ctx) return;
+      var t = ctx.currentTime;
+      var osc = ctx.createOscillator(), gain = ctx.createGain(), filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(440, t);
+      osc.frequency.exponentialRampToValueAtTime(158, t + 0.052);
+      filt.frequency.setValueAtTime(1550, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.11, t + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.088);
+      osc.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+      osc.start(t); osc.stop(t + 0.095);
+
+      if (noiseBuf) {
+        var ns = ctx.createBufferSource(), nf = ctx.createBiquadFilter(), ng = ctx.createGain();
+        ns.buffer = noiseBuf; nf.type = 'bandpass';
+        nf.frequency.setValueAtTime(1850, t);
+        nf.Q.setValueAtTime(2.2, t);
+        ng.gain.setValueAtTime(0.06, t);
+        ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.028);
+        ns.connect(nf); nf.connect(ng); ng.connect(ctx.destination);
+        ns.start(t); ns.stop(t + 0.032);
+      }
+    } catch (e) { /* ignore audio errors */ }
+  }
+  function playSolved() {
+    if (!soundOn) return;
+    try {
+      var ctx = ensureAudio(); if (!ctx) return;
+      var t = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach(function (hz, idx) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(hz, t + idx * 0.075);
+        g.gain.setValueAtTime(0.0001, t + idx * 0.075);
+        g.gain.exponentialRampToValueAtTime(0.055, t + idx * 0.075 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + idx * 0.075 + 0.55);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t + idx * 0.075); o.stop(t + idx * 0.075 + 0.58);
+      });
+    } catch (e) { /* ignore audio errors */ }
+  }
+  var soundBtns = [soundBtn, document.getElementById('hero-sound-toggle')].filter(Boolean);
+  function toggleSound() {
+    soundOn = !soundOn;
+    soundBtns.forEach(function (b) {
+      b.classList.toggle('on', soundOn);
+      b.setAttribute('aria-pressed', String(soundOn));
+      b.querySelector('use').setAttribute('href', soundOn ? '#i-sound-on' : '#i-sound-off');
+    });
+    if (soundOn) playClick();
+  }
+  soundBtns.forEach(function (b) {
+    b.addEventListener('click', toggleSound);
+  });
+
+  // Subtle desktop-only titanium depth tilt on Hero phone (locks completely flat when touching cube!)
+  var heroPhone = document.getElementById('hero-phone');
+  var heroSection = document.querySelector('.hero');
+  if (heroPhone && heroSection && !kit.reduced && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+    var overCube = false;
+    var heroStageEl = document.getElementById('hero-cube');
+    heroStageEl.addEventListener('pointerenter', function () { overCube = true; heroPhone.style.transform = ''; });
+    heroStageEl.addEventListener('pointerleave', function () { overCube = false; });
+    heroSection.addEventListener('pointermove', function (e) {
+      if (overCube || narrow() || (heroPhone && heroPhone.querySelector('.hero-live-app.on'))) return;
+      var r = heroPhone.getBoundingClientRect();
+      var dx = kit.clamp01((e.clientX - r.left) / r.width) - 0.5;
+      var dy = kit.clamp01((e.clientY - r.top) / r.height) - 0.5;
+      heroPhone.style.transform = 'perspective(1100px) rotateY(' + (dx * 4.5).toFixed(2) + 'deg) rotateX(' + (-dy * 3.8).toFixed(2) + 'deg)';
+    }, { passive: true });
+    heroSection.addEventListener('pointerleave', function () { heroPhone.style.transform = ''; });
+  }
+
+  // ---------- the cubes: cube.js comes when a cube is about to be seen ----------
+  // The hero's cube when a quarter of its scene is on the screen (a phone like the S23 shows only its top edge before scrolling), the other cubes 250 px before
+  // they are reached (Help, the replay and the finale), and at once on a touch or a key in the hero. Until then the hero shows a still of the same cube in the
+  // same place (site/hero-still.webp), so the scene is never empty.
+  var cubesAsked = false;
+  function askCubes() {
+    if (cubesAsked) return;
+    cubesAsked = true;
+    kit.cubeReady(setupCubes);
+  }
+  kit.afterPaint(function () {
+    var stage = document.getElementById('hero-cube');
+    if (!('IntersectionObserver' in window)) { askCubes(); return; }
+    new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.intersectionRatio >= 0.25; })) askCubes();
+    }, { threshold: [0.25] }).observe(stage);
+    [['how', '250px'], ['hof', '250px'], ['start', '250px']].forEach(function (p) {
+      var el = document.getElementById(p[0]);
+      if (el) kit.inView(el, function (see) { if (see) askCubes(); }, p[1]);
+    });
+  });
+
+  // ---------- the hero's phone: its buttons work before cube.js has come ----------
+  var heroBox = document.getElementById('hero-cube');
+  var appHome = document.getElementById('app-home');
+  var heroStatus = document.getElementById('hero-status');
+  var heroPhoneCol = document.getElementById('hero-phone-col');
+  var heroClock = document.getElementById('hero-clock');
+  var heroCube = null, heroIntroRunning = false, heroT0 = 0, heroTimerRaf = 0, heroWaiting = [];
+  /** Runs fn with the hero's cube, now or as soon as cube.js has come. */
+  function withHeroCube(fn) {
+    if (heroCube) fn(heroCube);
+    else { heroWaiting.push(fn); askCubes(); }
+  }
+  ['pointerdown', 'focusin'].forEach(function (ev) { heroPhoneCol.addEventListener(ev, askCubes, { passive: true }); });
+
+  function startHeroTimer() {
+    if (heroT0) return;
+    heroT0 = performance.now();
+    if (heroClock) { heroClock.classList.add('on'); heroClock.classList.remove('done'); }
+    (function tick() {
+      if (!heroT0) { heroTimerRaf = 0; return; }
+      var s = ((performance.now() - heroT0) / 1000).toFixed(2);
+      if (heroClock) heroClock.textContent = s;
+      heroTimerRaf = requestAnimationFrame(tick);
+    })();
+  }
+  function stopHeroTimer(keepVisible) {
+    var elapsed = heroT0 ? ((performance.now() - heroT0) / 1000).toFixed(2) : null;
+    heroT0 = 0;
+    if (heroTimerRaf) { cancelAnimationFrame(heroTimerRaf); heroTimerRaf = 0; }
+    if (heroClock) {
+      if (keepVisible && elapsed) { heroClock.textContent = elapsed + 's'; heroClock.classList.add('on', 'done'); }
+      else { heroClock.classList.remove('on', 'done'); heroClock.textContent = '0.00'; }
+    }
+    return elapsed;
+  }
+
+  document.getElementById('hero-reset').addEventListener('click', function () {
+    withHeroCube(function (c) {
+      if (c.cele !== null) return;
+      heroIntroRunning = false;
+      stopHeroTimer(false);
+      appHome.classList.add('touched');
+      c.setState('');
+      heroStatus.textContent = 'Drag to turn';
+      playClick();
+    });
+  });
+
+  var mixes = ["R U' F' U", "R U' F' L D B'", "F R U' R' U' F'", "R U R' U' F' U F"];
+  var mixIdx = 0;
+  function scrambleHero(c) {
+    heroIntroRunning = false;
+    stopHeroTimer(false);
+    mixIdx = (mixIdx + 1) % mixes.length;
+    c.setState(mixes[mixIdx]);
+    appHome.classList.add('touched');
+    heroStatus.textContent = c.left() + ' moves from solved';
+    playClick();
+  }
+  document.getElementById('hero-mix').addEventListener('click', function () { withHeroCube(scrambleHero); });
+  heroBox.addEventListener('keydown', function (e) {
+    if (e.code === 'Space') { e.preventDefault(); withHeroCube(scrambleHero); return; }
+    // Before the cube has come, the arrow keys do not scroll the page away from it.
+    if (!heroCube && /^Arrow/.test(e.key)) { e.preventDefault(); askCubes(); }
+  });
+
+  // On-demand kubelo.app/play/ inside Hero iPhone 16 Pro (desktop) / fullscreen (mobile)
+  var heroLiveEl = document.getElementById('hero-live-app');
+  var heroLiveWrap = document.getElementById('hero-live-wrap');
+  var heroLiveLoader = document.getElementById('hero-live-loader');
+  var heroCapNative = document.getElementById('hero-caption-native');
+  var heroCapLive = document.getElementById('hero-caption-live');
+  var heroLiveFrame = null, heroLiveOpen = false;
+
+  function openLiveApp() {
+    if (narrow()) { window.location.href = '/play/'; return; }
+    heroLiveOpen = true;
+    heroIntroRunning = false;
+    stopHeroTimer(false);
+    if (heroPhone) { heroPhone.style.transform = ''; heroPhone.classList.add('live-app'); }
+    if (heroCube) heroCube.show(false);
+    heroLiveEl.classList.add('on');
+    heroLiveEl.setAttribute('aria-hidden', 'false');
+    if (heroCapNative) heroCapNative.style.display = 'none';
+    if (heroCapLive) heroCapLive.style.display = 'flex';
+    if (!heroLiveFrame) {
+      heroLiveFrame = document.createElement('iframe');
+      heroLiveFrame.src = '/play/';
+      heroLiveFrame.title = 'Kubelo app';
+      heroLiveFrame.setAttribute('allow', 'camera; bluetooth; accelerometer; gyroscope; fullscreen');
+      heroLiveFrame.addEventListener('load', function () {
+        if (heroLiveLoader) heroLiveLoader.classList.add('done');
+      });
+      heroLiveWrap.appendChild(heroLiveFrame);
+    }
+  }
+  function closeLiveApp() {
+    if (!heroLiveOpen) return;
+    heroLiveOpen = false;
+    if (heroPhone) heroPhone.classList.remove('live-app');
+    heroLiveEl.classList.remove('on');
+    heroLiveEl.setAttribute('aria-hidden', 'true');
+    if (heroCapLive) heroCapLive.style.display = 'none';
+    if (heroCapNative) heroCapNative.style.display = 'flex';
+    if (heroCube) heroCube.show(true);
+  }
+  document.getElementById('hero-open-live').addEventListener('click', openLiveApp);
+  document.getElementById('hero-close-live').addEventListener('click', closeLiveApp);
+  document.getElementById('phone-act-trophy').addEventListener('click', openLiveApp);
+  document.getElementById('phone-act-menu').addEventListener('click', openLiveApp);
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && heroLiveOpen) closeLiveApp(); });
+
+  // Phone bottom bar: Play opens Kubelo, Start goes to Learn, Scan goes to Scan
+  document.getElementById('phone-act-play').addEventListener('click', openLiveApp);
+  document.getElementById('phone-act-start').addEventListener('click', function () {
+    setTrio(2);
+    var how = document.getElementById('how');
+    if (how) how.scrollIntoView({ behavior: kit.reduced ? 'auto' : 'smooth', block: 'start' });
+  });
+  document.getElementById('phone-act-scan').addEventListener('click', function () {
+    setTrio(0);
+    var how = document.getElementById('how');
+    if (how) how.scrollIntoView({ behavior: kit.reduced ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  // 3D WebGL Cubes (Hero + Chapter 2 Help + Chapter 5 Replay + Chapter 6 Closing Stage), when cube.js has come
+  var setupCubes = function (K) {
+    // 1. HERO 3D CUBE + TIMER
+    function triggerHeroCelebration(c) {
+      var elapsed = stopHeroTimer(true);
+      heroStatus.textContent = elapsed ? 'Solved in ' + elapsed + ' s.' : 'Solved.';
+      if (heroPhone) heroPhone.classList.add('celebrating');
+      if (heroPhoneCol) heroPhoneCol.classList.add('celebrating');
+      playSolved();
+      c.celebrate(function () {
+        if (heroPhone) heroPhone.classList.remove('celebrating');
+        if (heroPhoneCol) heroPhoneCol.classList.remove('celebrating');
+        heroStatus.textContent = (elapsed ? 'Solved in ' + elapsed + ' s. ' : 'Solved. ') + 'Scramble to play again.';
+      });
+    }
+
+    // The same position with and without reduced motion, so the still in the hero matches the first frame. With reduced motion the opening quarter turn does not play.
+    heroCube = new kit.Cube(heroBox, {
+      alg: "R U' F' U R",
+      look: 'matte',
+      fill: 0.90,
+      mood: { rise: 0.55, blue: 0.45 },
+      keepView: true,
+      onChange: function (c) {
+        if (heroIntroRunning) return;
+        appHome.classList.add('touched');
+        startHeroTimer();
+        playClick();
+        if (c.left() === 0) {
+          triggerHeroCelebration(c);
+        } else {
+          heroStatus.textContent = c.left() + ' move' + (c.left() === 1 ? '' : 's') + ' from solved';
+        }
+      }
+    });
+    heroCube.enableTwist(heroBox, heroBox.querySelector('.grip'));
+    heroCube.onHold = function (on) { if (on) { heroIntroRunning = false; startHeroTimer(); } };
+    kit.inView(heroBox, function (see) { heroCube.show(see); }, '160px');
+
+    // Opening quarter-turn + specular sweep 820ms after the cube has come
+    if (!kit.reduced && !kit.hold) {
+      setTimeout(function () {
+        if (appHome.classList.contains('touched') || heroCube.story.tw || heroCube.auto) return;
+        var m = heroCube.next(1)[0];
+        if (!m) return;
+        heroIntroRunning = true;
+        heroCube.lookSweep = performance.now();
+        heroCube.play(m, 440, function () { heroIntroRunning = false; });
+      }, 820);
+    }
+    // What was pressed in the hero before cube.js came (Reset, Scramble, Space).
+    heroWaiting.splice(0).forEach(function (fn) { fn(heroCube); });
+
+    // 2. CHAPTER 2 HELP CUBE
+    var helpBox = document.getElementById('help-cube');
+    var helpRow = document.getElementById('help-row');
+    var helpStatus = document.getElementById('help-status');
+    var helpMix = "R U' F' L U R'";
+    var helpCube = new kit.Cube(helpBox, {
+      alg: helpMix,
+      look: 'matte',
+      fill: 0.90,
+      mood: { rise: 0.45, blue: 0.55 },
+      keepView: true
+    });
+    helpCube.enableTwist(helpBox, helpBox.querySelector('.grip'));
+    helpCtrl = kit.helpLoop({
+      cube: helpCube,
+      svg: helpBox.querySelector('.mv'),
+      row: helpRow,
+      mix: helpMix,
+      box: document.getElementById('trio-phone'),
+      active: activeTrio === 1,
+      T: { first: 900, show: 680, turn: 420, gap: 180, rest: 2400 }
+    });
+    var origHelpChange = helpCube.onChange;
+    helpCube.onChange = function (c, mv) {
+      if (origHelpChange) origHelpChange(c, mv);
+      var left = c.left();
+      helpStatus.textContent = left === 0 ? 'Solved.' : left + ' move' + (left === 1 ? '' : 's') + ' to solved.';
+    };
+
+    var helpClockVal = document.getElementById('help-clock-val');
+    if (helpClockVal && kit.clock) kit.clock(helpClockVal);
+
+    // 3. CHAPTER 5 HALL OF FAME REPLAY
+    var hofReplayEl = document.getElementById('hof-replay');
+    var hofBox = document.getElementById('hof-cube');
+    var hofTimerEl = document.getElementById('hof-timer');
+    var hofSubEl = document.getElementById('hof-subtitle');
+    var hofProgEl = document.getElementById('hof-prog');
+    var hofWatchBtn = document.getElementById('hof-watch-btn');
+    var hofHotspot = document.getElementById('hof-watch-hotspot');
+    var hofCloseBtn = document.getElementById('hof-close');
+    var hofAlg = "R U R' U' F' U F R U2 R' U' R U' R' F R U R' U' F' U R U' R'";
+    var hofCube = null, hofPlaying = false, hofRunId = 0, hofRaf = 0;
+
+    function closeHofReplay() {
+      hofPlaying = false; hofRunId++;
+      if (hofRaf) { cancelAnimationFrame(hofRaf); hofRaf = 0; }
+      if (hofReplayEl) { hofReplayEl.classList.remove('on'); hofReplayEl.setAttribute('aria-hidden', 'true'); }
+      if (hofCube) hofCube.show(false);
+      if (hofWatchBtn) hofWatchBtn.textContent = '▷ Watch the replay';
+    }
+    function startHofReplay() {
+      if (!hofReplayEl || !hofBox) return;
+      var runId = ++hofRunId;
+      hofPlaying = true;
+      hofReplayEl.classList.add('on');
+      hofReplayEl.setAttribute('aria-hidden', 'false');
+      if (hofWatchBtn) hofWatchBtn.textContent = '↺ Watch again';
+      if (!hofCube) {
+        hofCube = new kit.Cube(hofBox, {
+          alg: hofAlg,
+          look: 'matte',
+          fill: 0.90,
+          mood: { night: 0.55, blue: 0.45 },
+          keepView: true
+        });
+      } else {
+        hofCube.setState(hofAlg);
+      }
+      hofCube.resize();
+      hofCube.show(true);
+      var total = hofCube.left() || 24;
+      var doneCount = 0;
+      var tStart = performance.now();
+      var estMs = total * 195;
+      hofSubEl.textContent = 'Replay';
+      hofProgEl.style.width = '0%';
+      hofTimerEl.textContent = '0.00';
+
+      if (hofRaf) cancelAnimationFrame(hofRaf);
+      (function tickClock() {
+        if (!hofPlaying || runId !== hofRunId) { hofRaf = 0; return; }
+        var frac = kit.clamp01((performance.now() - tStart) / estMs);
+        hofTimerEl.textContent = (frac * 9.84).toFixed(2);
+        hofRaf = requestAnimationFrame(tickClock);
+      })();
+
+      function stepReplay() {
+        if (!hofPlaying || runId !== hofRunId) return;
+        var mv = hofCube.next(1)[0];
+        if (!mv) {
+          hofPlaying = false;
+          if (hofRaf) { cancelAnimationFrame(hofRaf); hofRaf = 0; }
+          hofTimerEl.textContent = '9.84';
+          hofSubEl.textContent = 'Solved';
+          hofProgEl.style.width = '100%';
+          playSolved();
+          hofCube.celebrate();
+          return;
+        }
+        hofCube.play(mv, mv.half ? 215 : 165, function () {
+          if (runId !== hofRunId) return;
+          doneCount++;
+          playClick();
+          hofProgEl.style.width = ((doneCount / total) * 100).toFixed(1) + '%';
+          setTimeout(stepReplay, 28);
+        });
+      }
+      setTimeout(stepReplay, 420);
+    }
+    if (hofWatchBtn) hofWatchBtn.addEventListener('click', startHofReplay);
+    if (hofHotspot) hofHotspot.addEventListener('click', startHofReplay);
+    if (hofCloseBtn) hofCloseBtn.addEventListener('click', closeHofReplay);
+
+    // 4. CHAPTER 6 FINALE CUBE STAGE
+    var finBox = document.getElementById('finale-cube');
+    var finWrap = document.getElementById('finale-wrap');
+    var finHint = document.getElementById('finale-hint');
+    var finCube = new kit.Cube(finBox, {
+      alg: "R U' B' L",
+      look: 'matte',
+      fill: 0.90,
+      mood: { night: 0.55, blue: 0.45 },
+      keepView: true,
+      onChange: function (c) {
+        if (finHint) finHint.classList.add('gone');
+        playClick();
+        if (c.left() === 0) { playSolved(); c.celebrate(); }
+      }
+    });
+    finCube.enableTwist(finBox, finBox.querySelector('.grip'));
+    kit.inView(finBox, function (see) { finCube.show(see); }, '200px');
+    if (hook) { hook.K = K; hook.hero = heroCube; hook.help = helpCube; hook.finale = finCube; }
+
+    if (!kit.reduced && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+      var finHeld = false;
+      finCube.onHold = function (on) { finHeld = on; if (on) { finCube.yawBias = 0; finCube.pitchBias = 0; } };
+      finWrap.addEventListener('pointermove', function (e) {
+        if (finHeld) return;
+        var r = finWrap.getBoundingClientRect();
+        var nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        var ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        finCube.yawBias = nx * 13;
+        finCube.pitchBias = ny * 5.5;
+        finCube.tickSoon();
+      }, { passive: true });
+      finWrap.addEventListener('pointerleave', function () {
+        finCube.yawBias = 0; finCube.pitchBias = 0; finCube.tickSoon();
+      });
+    }
+
+    window.addEventListener('resize', function () {
+      heroCube.resize(); helpCube.resize(); finCube.resize();
+      if (hofCube) hofCube.resize();
+    });
+  };
+})();
 </script>
-<script>(function(){var red=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||new URLSearchParams(location.search).has('reduced');if(!red)return;var t=document.getElementById('twin');if(t)t.setAttribute('aria-label','The same cube on screen in Kubelo, with every color in the same place as on the real cube. An arrow shows the next move. Drag sideways to turn it yourself, or use the arrow keys.');var k=document.getElementById('clock');if(k)k.setAttribute('aria-label','A timer at 0.00.');})();</script>
-<script>(function(){var c=document.getElementById('twin');if(!c)return;c.addEventListener('pointerdown',function(){var p=c.closest('.plate');if(p)p.classList.add('dratt');},{once:true,capture:true});})();</script>
 </body>
 </html>

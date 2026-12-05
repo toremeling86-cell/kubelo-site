@@ -29,8 +29,8 @@
   function hexRgb(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255]; }
   function toLin(v) { return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
   function lin(h) { return hexRgb(h).map(toLin); }
-  // engine.ts DEFAULT_COLORS
-  var COLORS = { U: '#F4F3EC', D: '#FFD000', F: '#009B48', B: '#0046AD', R: '#B71234', L: '#FF5800' };
+  // Exact STOPT_COLORS from src/engine/look/stopt.ts:62
+  var COLORS = { U: '#F6F5F0', D: '#FFDD1F', F: '#12B84E', B: '#1766E0', R: '#E1263A', L: '#FF8412' };
   // What you see on each side: white up, green in front, as in the app.
   var PALETTES = { free: { U: COLORS.U, D: COLORS.D, F: COLORS.F, B: COLORS.B, R: COLORS.R, L: COLORS.L } };
 
@@ -465,9 +465,9 @@
     }
     return { pos: new Float32Array(pos), nor: new Float32Array(nor), idx: new Uint16Array(idx) };
   }
-  // cubeView.ts stickerGeometry: rounded rect 0.8 − 2·0.006, radius 0.1, depth 0.003, bevel 0.006 in 3 steps, lifted 0.0012.
+  // Sculpted Matte tile geometry: flush wide rounded tiles with thin refined seams
   function stickerMesh() {
-    var size = 0.8, bevel = 0.006, half = size / 2 - bevel, rad = 0.1, zt = 0.003 + bevel + bevel * 0.2, seg = 7, outline = [];
+    var size = 0.905, bevel = 0.014, half = size / 2 - bevel, rad = 0.095, zt = 0.005 + bevel + bevel * 0.18, seg = 7, outline = [];
     var corners = [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]];
     corners.forEach(function (cn) {
       var cx = cn[0] * (half - rad), cy = cn[1] * (half - rad);
@@ -587,42 +587,107 @@
   var VS = [
     'attribute vec3 aPos; attribute vec3 aNor;',
     'uniform mat4 uModel; uniform mat4 uVP; uniform mat3 uNM;',
-    'varying vec3 vN; varying vec3 vW;',
-    'void main() { vec4 w = uModel * vec4(aPos, 1.0); vW = w.xyz; vN = uNM * aNor; gl_Position = uVP * w; }'
+    'varying vec3 vN; varying vec3 vW; varying vec2 vLocal;',
+    'void main() { vec4 w = uModel * vec4(aPos, 1.0); vW = w.xyz; vN = uNM * aNor; vLocal = aPos.xy; gl_Position = uVP * w; }'
   ].join('\n');
   var FS = [
     'precision highp float;',
-    'varying vec3 vN; varying vec3 vW;',
+    'varying vec3 vN; varying vec3 vW; varying vec2 vLocal;',
     'uniform vec3 uCam; uniform vec3 uAlbedo; uniform float uRough; uniform float uF0; uniform float uCoat; uniform float uCoatRough; uniform float uGain;',
     'uniform vec3 uKeyDir; uniform vec3 uKeyCol; uniform vec3 uFrontDir; uniform vec3 uFrontCol; uniform vec3 uRimDir; uniform vec3 uRimCol;',
     'uniform vec3 uHemiSky; uniform vec3 uHemiGround; uniform float uFill; uniform float uEnv; uniform float uExposure; uniform vec3 uTint;',
     'uniform vec4 uSweep; uniform vec3 uBox;',
+    'uniform float uLook; uniform float uSeed; uniform float uIsTile;',
     SKY_GLSL,
+    'float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }',
+    'float vnoise(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }',
+    'float fbm(vec2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 4; i++) { v += a * vnoise(p); p = p * 2.03 + vec2(13.7, 7.3); a *= 0.5; } return v; }',
     'float dGGX(float NoH, float a) { float a2 = a * a; float d = NoH * NoH * (a2 - 1.0) + 1.0; return a2 / (3.14159 * d * d); }',
     'float vis(float NoV, float NoL, float a) { float k = a * 0.5; return 0.25 / ((NoL * (1.0 - k) + k) * (NoV * (1.0 - k) + k)); }',
     'vec2 envBRDF(float NoV, float r) { vec4 c0 = vec4(-1.0, -0.0275, -0.572, 0.022); vec4 c1 = vec4(1.0, 0.0425, 1.04, -0.04); vec4 rr = r * c0 + c1; float a004 = min(rr.x * rr.x, exp2(-9.28 * NoV)) * rr.x + rr.y; return vec2(-1.04, 1.04) * a004 + rr.zw; }',
-    'vec3 lobe(vec3 N, vec3 V, vec3 L, vec3 col, vec3 alb, float a, float f0, float ac) {',
+    'vec3 lobe(vec3 N, vec3 V, vec3 L, vec3 col, vec3 alb, float a, float f0, float coat, float ac) {',
     '  float NoL = dot(N, L); if (NoL <= 0.0) return vec3(0.0);',
     '  vec3 H = normalize(V + L); float NoH = max(dot(N, H), 0.0); float NoV = max(dot(N, V), 0.001); float VoH = max(dot(V, H), 0.0);',
     '  float fw = pow(1.0 - VoH, 5.0); float F = f0 + (1.0 - f0) * fw;',
     '  float spec = F * dGGX(NoH, a) * vis(NoV, NoL, a);',
     '  vec3 diff = (1.0 - F) * alb / 3.14159;',
     '  float Fc = 0.04 + 0.96 * fw;',
-    '  float coat = uCoat * Fc * dGGX(NoH, ac) * vis(NoV, NoL, ac);',
-    '  return ((diff + spec) * (1.0 - uCoat * Fc) + coat) * col * NoL;',
+    '  float cc = coat * Fc * dGGX(NoH, ac) * vis(NoV, NoL, ac);',
+    '  return ((diff + spec) * (1.0 - coat * Fc) + cc) * col * NoL;',
     '}',
     'void main() {',
     '  vec3 N = normalize(vN); vec3 V = normalize(uCam - vW);',
-    '  float a = max(uRough * uRough, 0.003); float ac = max(uCoatRough * uCoatRough, 0.003);',
-    '  vec3 alb = uAlbedo * uGain;',
-    '  vec3 c = lobe(N, V, uKeyDir, uKeyCol, alb, a, uF0, ac) + lobe(N, V, uFrontDir, uFrontCol, alb, a, uF0, ac) + lobe(N, V, uRimDir, uRimCol, alb, a, uF0, ac);',
+    '  float NoV0 = max(dot(N, V), 0.001);',
+    '  float fres = pow(1.0 - NoV0, 4.0);',
+    '  float rough = uRough; float coat = uCoat; float coatRough = uCoatRough;',
+    '  vec3 alb = uAlbedo * uGain; vec3 emissive = vec3(0.0);',
+    '  if (uIsTile > 0.5) {',
+    '    vec2 uv = vLocal / 0.4525;',
+    '    float edgeSq = max(abs(uv.x), abs(uv.y));',
+    '    float rad = length(uv);',
+    '    if (uLook < 0.5) {',
+    '      float crevice = 1.0 - 0.16 * smoothstep(0.74, 1.04, edgeSq);',
+    '      float micro = (vnoise(uv * 28.0 + uSeed * 7.1) - 0.5) * 0.016;',
+    '      alb *= (crevice + micro);',
+    '    } else if (uLook < 1.5) {',
+    '      float dLamp = mix(rad, edgeSq, 0.46);',
+    '      float lampFall = mix(1.0, 0.14, smoothstep(0.22, 1.0, dLamp));',
+    '      float hotCore = exp(-rad * rad * 2.2);',
+    '      float cloud = fbm(uv * 3.8 + vec2(uSeed * 6.3, uSeed * 4.1));',
+    '      float f1 = vnoise(vec2(uv.x * 24.0 + uSeed * 11.3, uv.y * 5.0 + uSeed * 3.1));',
+    '      float f2 = vnoise(vec2(uv.x * 5.0 - uSeed * 5.7, uv.y * 26.0 + uSeed * 9.2));',
+    '      float washi = 0.78 + 0.14 * cloud + 0.08 * mix(f1, f2, 0.5);',
+    '      float isWhite = smoothstep(0.55, 0.85, min(uAlbedo.r, min(uAlbedo.g, uAlbedo.b)));',
+    '      vec3 baseCol = mix(uAlbedo, vec3(1.0, 0.88, 0.64), isWhite * 0.62);',
+    '      vec3 warmCore = mix(baseCol, vec3(1.0, 0.96, 0.84), hotCore * (0.34 + 0.24 * isWhite));',
+    '      float luma = max(dot(baseCol, vec3(0.2126, 0.7152, 0.0722)), 0.045);',
+    '      float evenGain = 0.68 * pow(luma, -0.56);',
+    '      float rimDark = 1.0 - 0.44 * smoothstep(0.78, 1.02, edgeSq);',
+    '      alb = baseCol * washi * rimDark * (0.32 + 0.68 * lampFall);',
+    '      emissive = warmCore * evenGain * lampFall * washi * rimDark;',
+    '      rough = 0.84; coat = 0.0; coatRough = 0.6;',
+    '    } else {',
+    '      vec2 p = uv * 2.4 + vec2(uSeed * 5.3, uSeed * 3.7);',
+    '      float w = fbm(p * 1.45);',
+    '      float fine = fbm(p * 4.8 + w * 2.6);',
+    '      float isWhite = smoothstep(0.58, 0.86, min(uAlbedo.r, min(uAlbedo.g, uAlbedo.b)));',
+    '      float isBlue = smoothstep(0.18, 0.52, uAlbedo.b - max(uAlbedo.r, uAlbedo.g));',
+    '      float isGreen = smoothstep(0.12, 0.44, uAlbedo.g - max(uAlbedo.r, uAlbedo.b));',
+    '      float wave = sin((p.y * 4.2 + p.x * 1.4) + w * 6.8);',
+    '      float band = smoothstep(0.08, 0.92, 0.5 + 0.5 * wave);',
+    '      float fissure = pow(max(0.0, 1.0 - abs(sin((p.x * 2.8 - p.y * 2.2) + w * 5.4))), 10.0);',
+    '      vec3 malCol = mix(alb * 0.22, mix(alb, vec3(0.45, 0.92, 0.66), 0.24), band * 0.76 + fine * 0.24);',
+    '      vec3 lapCol = mix(alb * 0.28, mix(alb, vec3(0.42, 0.56, 0.96), 0.22), fine * 0.7 + band * 0.3);',
+    '      float pyrite = step(0.945, h21(floor(uv * 34.0 + uSeed * 19.0)));',
+    '      lapCol += vec3(0.72, 0.54, 0.16) * pyrite;',
+    '      vec3 marbCol = mix(vec3(0.92, 0.88, 0.80), vec3(0.42, 0.32, 0.22), clamp(fissure * 0.85 + (1.0 - fine) * 0.14, 0.0, 0.9));',
+    '      vec3 jaspCol = mix(alb * 0.28, mix(alb, vec3(0.95, 0.90, 0.80), 0.22), band * 0.62 + fine * 0.38);',
+    '      jaspCol = mix(jaspCol, alb * 0.16, fissure * 0.45);',
+    '      alb = jaspCol;',
+    '      alb = mix(alb, malCol, isGreen);',
+    '      alb = mix(alb, lapCol, isBlue);',
+    '      alb = mix(alb, marbCol, isWhite);',
+    '      alb *= (1.0 - 0.24 * smoothstep(0.84, 1.04, edgeSq));',
+    '      rough = 0.075; coat = 0.72; coatRough = 0.065;',
+    '    }',
+    '  } else {',
+    '    if (uLook < 0.5) {',
+    '      emissive += vec3(0.06, 0.13, 0.26) * fres * 0.65;',
+    '    } else if (uLook < 1.5) {',
+    '      emissive += vec3(0.16, 0.09, 0.04) * (0.25 + 0.55 * fres);',
+    '    } else {',
+    '      emissive += vec3(0.10, 0.18, 0.32) * fres * 0.85;',
+    '    }',
+    '  }',
+    '  float a = max(rough * rough, 0.003); float ac = max(coatRough * coatRough, 0.003);',
+    '  vec3 c = lobe(N, V, uKeyDir, uKeyCol, alb, a, uF0, coat, ac) + lobe(N, V, uFrontDir, uFrontCol, alb, a, uF0, coat, ac) + lobe(N, V, uRimDir, uRimCol, alb, a, uF0, coat, ac);',
     '  c += mix(uHemiGround, uHemiSky, 0.5 * N.y + 0.5) * uFill * alb / 3.14159;',
     '  float NoV = max(dot(N, V), 0.001); vec3 R = reflect(-V, N);',
-    '  vec2 ab = envBRDF(NoV, uRough);',
+    '  vec2 ab = envBRDF(NoV, rough);',
     '  vec3 irr = 0.5 * (sky(normalize(N + vec3(0.0, 0.45, 0.0))) + mix(SEA_DEEP * 4.0, SKY_MID * 1.2, 0.5 * N.y + 0.5));',
     '  float Fc = 0.04 + 0.96 * pow(1.0 - NoV, 5.0);',
-    '  vec3 env = (irr * alb + sky(normalize(mix(R, N, a))) * (uF0 * ab.x + ab.y)) * (1.0 - uCoat * Fc) + sky(normalize(mix(R, N, ac))) * Fc * uCoat;',
-    '  c += env * uEnv * uTint;',
+    '  vec3 env = (irr * alb + sky(normalize(mix(R, N, a))) * (uF0 * ab.x + ab.y)) * (1.0 - coat * Fc) + sky(normalize(mix(R, N, ac))) * Fc * coat;',
+    '  c += env * uEnv * uTint + emissive;',
     '  if (uSweep.y > 0.0) {',
     '    vec2 q = (gl_FragCoord.xy - uBox.xy) / uBox.z;',
     '    float s = dot(q, uSweep.zw) - uSweep.x;',
@@ -636,9 +701,12 @@
   var GVS = 'attribute vec3 aPos; attribute vec4 aCol; uniform mat4 uVP; varying vec4 vCol; void main() { vCol = aCol; gl_Position = uVP * vec4(aPos, 1.0); }';
   var GFS = 'precision mediump float; varying vec4 vCol; void main() { gl_FragColor = vCol; }';
 
+  // Exact STOPT / LANTERN / STEIN material parameters
   var FINISH = {
-    body: { albedo: lin('#0c0c0e'), rough: 0.42, f0: 0.04, coat: 0.2, coatRough: 0.45 },
-    tile: { rough: 0.36, f0: 0.0337 * 0.55, coat: 0.45, coatRough: 0.2 }
+    body: { albedo: lin('#101216'), rough: 0.60, f0: 0.04, coat: 0.0, coatRough: 0.50 },
+    bodyLantern: lin('#140d0a'),
+    bodyStone: lin('#0b0d12'),
+    tile: { rough: 0.36, f0: 0.056, coat: 0.25, coatRough: 0.30 }
   };
   var FOV = 30 * D2R, REACH = (Math.sqrt(3) / 2) * 3, DIST = REACH / Math.sin(FOV / 2);
   var EYE = [0, DIST * Math.sin(PITCH), DIST * Math.cos(PITCH)];
@@ -740,7 +808,7 @@
     function prog(vs, fs) { var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
     this.p = prog(VS, FS); this.gp = prog(GVS, GFS);
     var self = this; this.u = {}; this.gu = {};
-    ['uModel', 'uVP', 'uNM', 'uCam', 'uAlbedo', 'uRough', 'uF0', 'uCoat', 'uCoatRough', 'uGain', 'uKeyDir', 'uKeyCol', 'uFrontDir', 'uFrontCol', 'uRimDir', 'uRimCol', 'uHemiSky', 'uHemiGround', 'uFill', 'uEnv', 'uExposure', 'uTint', 'uSweep', 'uBox'].forEach(function (n) { self.u[n] = gl.getUniformLocation(self.p, n); });
+    ['uModel', 'uVP', 'uNM', 'uCam', 'uAlbedo', 'uRough', 'uF0', 'uCoat', 'uCoatRough', 'uGain', 'uKeyDir', 'uKeyCol', 'uFrontDir', 'uFrontCol', 'uRimDir', 'uRimCol', 'uHemiSky', 'uHemiGround', 'uFill', 'uEnv', 'uExposure', 'uTint', 'uSweep', 'uBox', 'uLook', 'uSeed', 'uIsTile'].forEach(function (n) { self.u[n] = gl.getUniformLocation(self.p, n); });
     this.gu.uVP = gl.getUniformLocation(this.gp, 'uVP');
     this.aPos = gl.getAttribLocation(this.p, 'aPos'); this.aNor = gl.getAttribLocation(this.p, 'aNor');
     this.gaPos = gl.getAttribLocation(this.gp, 'aPos'); this.gaCol = gl.getAttribLocation(this.gp, 'aCol');
@@ -794,13 +862,19 @@
       return m;
     });
     var B = FINISH.body, Tt = FINISH.tile;
+    var lookIdx = scene.look === 'lantern' ? 1.0 : scene.look === 'stone' ? 2.0 : 0.0;
+    gl.uniform1f(u.uLook, lookIdx);
     this.bind(this.body);
-    gl.uniform3fv(u.uAlbedo, B.albedo); gl.uniform1f(u.uRough, B.rough); gl.uniform1f(u.uF0, B.f0); gl.uniform1f(u.uCoat, B.coat); gl.uniform1f(u.uCoatRough, B.coatRough); gl.uniform1f(u.uGain, 1);
+    gl.uniform1f(u.uIsTile, 0.0); gl.uniform1f(u.uSeed, 0.0);
+    var bodyCol = lookIdx === 1.0 ? FINISH.bodyLantern : lookIdx === 2.0 ? FINISH.bodyStone : B.albedo;
+    gl.uniform3fv(u.uAlbedo, bodyCol); gl.uniform1f(u.uRough, lookIdx === 1.0 ? 0.72 : B.rough); gl.uniform1f(u.uF0, B.f0); gl.uniform1f(u.uCoat, B.coat); gl.uniform1f(u.uCoatRough, B.coatRough); gl.uniform1f(u.uGain, 1);
     models.forEach(function (m) { gl.uniformMatrix4fv(u.uModel, false, m); gl.uniformMatrix3fv(u.uNM, false, nmat(m)); gl.drawElements(gl.TRIANGLES, self.body.n, gl.UNSIGNED_SHORT, 0); });
     this.bind(this.tile);
+    gl.uniform1f(u.uIsTile, 1.0);
     gl.uniform1f(u.uRough, Tt.rough); gl.uniform1f(u.uF0, Tt.f0); gl.uniform1f(u.uCoat, Tt.coat); gl.uniform1f(u.uCoatRough, Tt.coatRough); gl.uniform1f(u.uGain, gain);
     for (var i = 0; i < md.n; i++) {
       var m = mul(models[md.slots[i].c], md.local[i]);
+      gl.uniform1f(u.uSeed, (i + 1.0) * 0.371);
       gl.uniform3f(u.uAlbedo, cols[i * 3], cols[i * 3 + 1], cols[i * 3 + 2]);
       gl.uniformMatrix4fv(u.uModel, false, m); gl.uniformMatrix3fv(u.uNM, false, nmat(m)); gl.drawElements(gl.TRIANGLES, this.tile.n, gl.UNSIGNED_SHORT, 0);
     }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -22,46 +22,269 @@
   addEventListener('orientationchange', fit);
 })();
 </script>
-<title>Page not found | Kubelo</title>
+<title>Off course – Kubelo</title>
+<meta name="description" content="This page doesn’t exist. Turn the cube here or head back to Kubelo.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b1230">
+<meta name="theme-color" content="#030714">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="/site/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/site/favicon-32.png">
 <link rel="apple-touch-icon" href="/site/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/site/fonts/schibsted-grotesk-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/site/fonts/schibsted-grotesk-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site/fonts/schibsted-grotesk-600.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* The lost-link page, in the landing page's own style: the same blue-hour sky, the same type, one calm line. Absolute paths, since it is served from any address. */
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:400;font-display:swap;src:url(/site/fonts/schibsted-grotesk-400.woff2) format('woff2')}
 @font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(/site/fonts/schibsted-grotesk-500.woff2) format('woff2')}
 @font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(/site/fonts/schibsted-grotesk-600.woff2) format('woff2')}
-:root{color-scheme:dark}
-html,body{margin:0;min-height:100%;background:#0b1230;color:#f3f1ec}
-/* --kz: skaleringen fra pc-modus-biten i <head> (1 uten). I «Side for datamaskiner» på en telefon zoomes siden, og da må vw og vh deles på --kz for å bli det de var. */
-body{min-height:calc(100vh / var(--kz,1));min-height:calc(100svh / var(--kz,1));display:flex;flex-direction:column;font-family:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden}
-.sky{position:fixed;inset:0;z-index:0;background:#0b1230 url(/site/sky-blue-p.webp) 50% 50%/cover no-repeat}
-@media (min-aspect-ratio: 9/10){.sky{background-image:url(/site/sky-blue-l.webp)}}
-.sky::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,9,22,0) 0%,rgba(6,9,22,0) 52%,rgba(6,9,22,.55) 78%,rgba(6,9,22,.86) 100%)}
-.h{text-shadow:0 0 2px rgba(8,10,20,.95),0 0 4px rgba(8,10,20,.95),0 0 6px rgba(8,10,20,.9),0 0 8px rgba(8,10,20,.9),0 0 10px rgba(8,10,20,.85),0 0 14px rgba(8,10,20,.8),0 0 22px rgba(8,10,20,.55)}
-a{color:#f3f1ec;text-decoration:none}
-a:focus-visible{outline:2px solid #f3f1ec;outline-offset:4px;border-radius:6px}
-header{position:relative;z-index:1;padding:0 24px;height:68px;display:flex;align-items:center}
-.wordmark{display:inline-flex;align-items:center;min-height:48px;font-weight:500;font-size:16px;letter-spacing:.22em}
-main{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 24px calc(15vh / var(--kz,1));text-align:center}
-h1{margin:0;font-weight:600;font-size:clamp(1.75rem,calc(7vw / var(--kz,1)),2.75rem);line-height:1.1;letter-spacing:-.022em;text-wrap:balance;max-width:14em}
-p{margin:0;font-weight:500;font-size:1.0625rem;line-height:1.5;color:#e2e0da;max-width:24em;text-wrap:balance}
-.go{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 26px;margin-top:10px}
-.go a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 6px;font-weight:500;font-size:1.0625rem}
-.go svg{display:block;width:20px;height:20px;overflow:visible}
+
+:root{
+  color-scheme:dark;
+  --ink:#f5f3ee;
+  --soft:rgba(245,243,238,0.78);
+  --muted:rgba(245,243,238,0.52);
+  --pill:#f5f3ee;
+  --pill-ink:#071021;
+  --ease:cubic-bezier(0.16, 1, 0.3, 1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#020612;color:var(--ink);font-family:'Schibsted Grotesk',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:10px}
+
+.l-nb{display:none!important}
+html[data-lang="nb"] .l-nb{display:block!important}
+html[data-lang="nb"] span.l-nb{display:inline!important}
+html[data-lang="nb"] .l-en{display:none!important}
+
+/* Orbital Zenith backdrop */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.sky img{position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;object-position:50% 68%;filter:brightness(0.84) saturate(1.06)}
+.sky::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 64% 48%, rgba(64,132,255,0.14) 0%, rgba(2,6,18,0.56) 62%, rgba(2,6,18,0.86) 100%);
+}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%}
+.kl{container-type:inline-size;container-name:kl}
+
+/* Topbar */
+.topbar{
+  position:relative;z-index:10;max-width:1120px;margin:0 auto;
+  height:76px;padding:0 clamp(20px, 4.6vw / var(--kz,1), 56px);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.brand{display:inline-flex;align-items:center;gap:11px;min-height:44px}
+.brand img{width:28px;height:28px;border-radius:6px}
+.wm{font-weight:600;font-size:0.9375rem;letter-spacing:0.24em;margin-right:-0.24em}
+.lang-pill{
+  display:inline-flex;padding:3px;border-radius:999px;
+  border:1px solid rgba(245,243,238,0.16);background:rgba(4,10,26,0.65);font-size:0.8rem;
+}
+.lang-pill button{padding:5px 12px;border-radius:999px;font-weight:600;color:var(--muted);transition:all 0.2s ease}
+.lang-pill button.on{background:var(--pill);color:var(--pill-ink)}
+
+/* Center orbital stage */
+.stage-wrap{
+  position:relative;z-index:5;max-width:1120px;margin:0 auto;
+  min-height:calc(100svh / var(--kz,1) - 148px);
+  padding:clamp(24px, 5vw / var(--kz,1), 60px) clamp(20px, 4.6vw / var(--kz,1), 56px);
+  display:grid;grid-template-columns:minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items:center;gap:clamp(28px, 5vw / var(--kz,1), 72px);
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;
+  font-size:0.78rem;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;
+  color:rgba(154,202,255,0.88);font-variant-numeric:tabular-nums;
+}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:rgba(154,202,255,0.9);display:block}
+h1{
+  margin:0;font-size:clamp(2.5rem, 5.2vw / var(--kz,1), 4.25rem);
+  line-height:1.02;font-weight:600;letter-spacing:-0.036em;text-wrap:balance;
+}
+.lead{
+  margin:18px 0 0;font-size:clamp(1.05rem, 1.35vw / var(--kz,1), 1.2rem);line-height:1.54;
+  color:var(--soft);max-width:42ch;text-wrap:pretty;
+}
+.actions{margin-top:32px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 26px;border-radius:999px;
+  background:var(--pill);color:var(--pill-ink);font-weight:600;font-size:0.98rem;
+  transition:transform 0.22s var(--ease), background 0.2s ease;
+}
+.btn-primary:hover{background:#ffffff;transform:translateY(-2px)}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;
+  border:1.5px solid rgba(245,243,238,0.34);color:var(--ink);font-weight:600;font-size:0.96rem;
+  background:rgba(245,243,238,0.04);transition:border-color 0.2s ease, background 0.2s ease, transform 0.22s var(--ease);
+}
+.btn-ghost:hover{border-color:var(--ink);background:rgba(245,243,238,0.10);transform:translateY(-2px)}
+
+/* Drifting interactive 3D cube */
+.orbit-cube-col{display:flex;flex-direction:column;align-items:center}
+.orbit-cube{
+  position:relative;width:min(380px, 78vw / var(--kz,1));height:min(380px, 78vw / var(--kz,1));aspect-ratio:1/1;
+  touch-action:pan-y;cursor:grab;
+}
+.orbit-cube.held{cursor:grabbing}
+.orbit-cube canvas{position:absolute;inset:0;width:100%;height:100%;opacity:1;transition:opacity 0.35s ease}
+.orbit-cube.live canvas{opacity:1}
+.orbit-cube .grip{position:absolute;border-radius:50%;touch-action:pan-y;cursor:grab;z-index:4}
+.orbit-hint{
+  margin-top:10px;display:flex;align-items:center;gap:12px;
+  font-size:0.84rem;color:var(--muted);
+}
+.mini-btn{
+  padding:4px 11px;border-radius:999px;border:1px solid rgba(245,243,238,0.2);
+  color:var(--soft);font-size:0.78rem;font-weight:600;transition:border-color 0.2s ease,color 0.2s ease;
+}
+.mini-btn:hover{border-color:var(--ink);color:var(--ink)}
+
+.foot{
+  position:relative;z-index:5;max-width:1120px;margin:0 auto;
+  padding:20px clamp(20px, 4.6vw / var(--kz,1), 56px) 28px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;
+  font-size:0.86rem;color:var(--muted);
+}
+.foot nav{display:flex;flex-wrap:wrap;gap:18px}
+.foot a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+
+@container kl (max-width: 860px){
+  .stage-wrap{grid-template-columns:minmax(0, 1fr);text-align:center;justify-items:center}
+  .actions{justify-content:center}
+  .lead{margin-left:auto;margin-right:auto}
+  .foot{justify-content:center;text-align:center}
+}
+/* Lav telefon på høykant (Tores S23 i Chrome: 338 × 599): hele kuben og Reset står på første skjerm (Neon og Wing 04.12). Luften strammes, og kuben får høyden
+   som er igjen: 432 px er alt over og under den på 338 px bredde (toppen 56, luft 12, teksten ca. 302, mellomrom 14, linja med Reset 31) og ca. 17 px til overs.
+   Forholdet (bredere enn 1 : 2) er det samme i PC-modus, og bredden er sidens egen, så PC, nettbrett og høyere telefoner (390 × 844, 360 × 780) er som før. */
+@container kl (max-width: 500px){
+  @media (orientation: portrait) and (min-aspect-ratio: 1/2){
+    .topbar{height:56px}
+    .stage-wrap{padding-top:12px;padding-bottom:18px;gap:14px}
+    .eyebrow{margin-bottom:10px}
+    .lead{margin-top:12px}
+    .actions{margin-top:18px;gap:10px 20px}
+    .btn-primary,.btn-ghost{min-height:44px}
+    .orbit-cube{
+      width:max(150px, min(380px, 78vw / var(--kz,1), 100svh / var(--kz,1) - 432px));
+      height:max(150px, min(380px, 78vw / var(--kz,1), 100svh / var(--kz,1) - 432px));
+    }
+    .orbit-hint{margin-top:6px}
+  }
+}
 </style>
 </head>
 <body>
-<div class="sky" aria-hidden="true"></div>
-<header><a class="wordmark h" href="/" aria-label="Kubelo, home">KUBELO</a></header>
-<main>
-<h1 class="h">We can&rsquo;t find that page.</h1>
-<p class="h">The link may be old or mistyped.</p>
-<div class="go h"><a href="/">Back to Kubelo</a><a href="/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5" stroke="currentColor" stroke-width="1.75" fill="none"></rect><path d="M3 9h18" stroke="currentColor" stroke-width="1.75" fill="none"></path><path d="M10.5 11.75v5l4.25-2.5z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"></path></svg><span>Play in your browser</span></a></div>
+<div class="sky" aria-hidden="true">
+  <img src="/site/sky/sky-zenith-custom.webp" alt="">
+  <canvas id="stars"></canvas>
+</div>
+
+<div class="kl">
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Kubelo, home">
+    <img src="/site/favicon.svg" width="28" height="28" alt="">
+    <span class="wm">KUBELO</span>
+  </a>
+  <div class="lang-pill" role="group" aria-label="Language">
+    <button type="button" class="on" data-set-lang="en">EN</button>
+    <button type="button" data-set-lang="nb">NO</button>
+  </div>
+</header>
+
+<main class="stage-wrap">
+  <div>
+    <span class="eyebrow"><i></i>404 · 400 KM</span>
+    <h1>
+      <span class="l-en">Off course.</span>
+      <span class="l-nb">Ute av kurs.</span>
+    </h1>
+    <p class="lead l-en">This page doesn’t exist. Maybe it drifted out of orbit. Turn the cube while you’re up here, or head back to Kubelo.</p>
+    <p class="lead l-nb">Siden finnes ikke. Den har visst drevet ut av bane. Vri litt på kuben når du først er her oppe, eller gå tilbake til Kubelo.</p>
+    <div class="actions">
+      <a class="btn-primary" href="/">
+        <span class="l-en">Back to Kubelo</span>
+        <span class="l-nb">Tilbake til Kubelo</span>
+      </a>
+      <a class="btn-ghost" href="/play/">
+        <span class="l-en">Play in your browser</span>
+        <span class="l-nb">Spill i nettleseren</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="orbit-cube-col">
+    <div class="orbit-cube" id="orbit-cube" role="group" aria-label="3D cube. Drag any layer to turn it.">
+      <canvas></canvas>
+      <div class="grip"></div>
+    </div>
+    <div class="orbit-hint">
+      <span id="orbit-status"><span class="l-en">Drag any layer to turn it</span><span class="l-nb">Dra i kuben for å vri den</span></span>
+      <button type="button" class="mini-btn" id="orbit-reset"><span class="l-en">Reset</span><span class="l-nb">Nullstill</span></button>
+    </div>
+  </div>
 </main>
+
+<footer class="foot">
+  <nav aria-label="Links">
+    <a href="/"><span class="l-en">Home</span><span class="l-nb">Forside</span></a>
+    <a data-sync-lang href="/tester/"><span class="l-en">Become a tester</span><span class="l-nb">Bli tester</span></a>
+    <a data-sync-lang href="/privacy.html"><span class="l-en">Privacy</span><span class="l-nb">Personvern</span></a>
+    <a data-sync-lang href="/leaderboard-rules.html"><span class="l-en">Leaderboard rules</span><span class="l-nb">Regler for topplisten</span></a>
+    <a href="mailto:kontakt@kubelo.app"><span class="l-en">Contact</span><span class="l-nb">Kontakt</span></a>
+  </nav>
+  <span><span class="l-en">Made by Tore Meling.</span><span class="l-nb">Laget av Tore Meling.</span></span>
+</footer>
+</div>
+
+<script src="/site/kit.js"></script>
+<script src="/site/skyfx.js"></script>
+<script>
+(function () {
+  var mq = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  if (window.KubeloSkyFX) {
+    var st = KubeloSkyFX.initStars(document.getElementById('stars'), !!(mq && mq.matches));
+    st.setMode('earth');
+  }
+
+  function setLang(l) {
+    l = l === 'nb' ? 'nb' : 'en';
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.lang = l;
+    document.title = l === 'nb' ? 'Ute av kurs – Kubelo' : 'Off course – Kubelo';
+    document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-set-lang') === l);
+    });
+    document.querySelectorAll('a[data-sync-lang]').forEach(function (a) {
+      var base = a.getAttribute('href').split('?')[0];
+      a.setAttribute('href', l === 'nb' ? base + '?lang=no' : base);
+    });
+  }
+  var q = new URLSearchParams(location.search);
+  var ql = q.get('lang');
+  setLang(ql === 'nb' || ql === 'no' || ql === 'nn' ? 'nb' : 'en');
+  document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.getAttribute('data-set-lang')); });
+  });
+
+  KubeloKit.cubeReady(function () {
+    var box = document.getElementById('orbit-cube');
+    var c = new KubeloKit.Cube(box, {
+      alg: "R U' F2 D L' B2 U",
+      mood: { night: 0.55, blue: 0.45 },
+      look: 'matte',
+      fill: 0.72
+    });
+    c.enableTwist(box, box.querySelector('.grip'));
+    c.tickSoon();
+    document.getElementById('orbit-reset').addEventListener('click', function () {
+      if (c.left() > 0) c.setState('');
+    });
+    window.addEventListener('resize', function () { c.resize(); });
+  });
+})();
+</script>
 </body>
 </html>

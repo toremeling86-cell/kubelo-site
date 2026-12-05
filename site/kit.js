@@ -13,7 +13,7 @@
     reduced: !!(mq && mq.matches) || q.has('reduced'),
     /** ?skarp=2|3 draws the cube at that pixel ratio also without a GPU (for the captures). */
     dprCap: q.has('skarp') ? Math.max(1, parseFloat(q.get('skarp')) || 2) : 0,
-    /** ?hold keeps what plays by itself at its first frame (for the captures). */
+    /** ?hold keeps what plays by itself at its first frame (for the captures and the tests), also the cube's slow sway: it stands in its rest pose until it is turned. */
     hold: q.has('hold'),
     q: q
   };
@@ -88,7 +88,8 @@
     this.reduced = o.reduced === undefined ? kit.reduced : !!o.reduced; this.mood = o.mood || { blue: 1 }; this.fill = o.fill || 1;
     this.R = new K.Renderer(this.canvas, {});
     this.story = new K.Story({ timeline: o.timeline || TL0, reduced: this.reduced });
-    this.turn = o.turn || 0; this.cele = null; this.celeDone = null; this.auto = null; this.tw = null; this.raf = 0; this.last = 0; this.on = true; this.live = false; this.taking = false;
+    if (kit.hold) this.story.swayHold = true;
+    this.turn = o.turn || 0; this.look = o.look || 'matte'; this.lookSpin = null; this.lookSweep = 0; this.yawBias = 0; this.pitchBias = 0; this.cele = null; this.celeDone = null; this.auto = null; this.tw = null; this.raf = 0; this.last = 0; this.on = true; this.live = false; this.taking = false;
     this.drawn = null; this.lay = null; this.beat = o.beat || 'hero'; this.p = 0; this.quiet = false; this.gripKey = '';
     this.onChange = o.onChange || null; this.onFrame = o.onFrame || null; this.layFn = o.lay || null;
     var apply = this.story.applyTwist;
@@ -120,6 +121,12 @@
   };
   Cube.prototype.tickSoon = function () { if (!this.raf && this.on) this.raf = requestAnimationFrame(this._frame); };
   Cube.prototype.show = function (on) { if (on && !this.on) this.last = 0; this.on = on; if (on) this.tickSoon(); };
+  Cube.prototype.setLook = function (next) {
+    if (this.look === next && !this.lookSpin) return;
+    if (this.reduced) { this.look = next; this.tickSoon(); return; }
+    this.lookSpin = { from: this.turn || 0, next: next, t0: performance.now(), swapped: false };
+    this.tickSoon();
+  };
   Cube.prototype.resize = function () { this.lay = null; this.gripKey = ''; this.tickSoon(); };
   Cube.prototype.frame = function (now) {
     this.raf = 0;
@@ -132,6 +139,21 @@
       if (t >= 3300) { if (!this.o.keepView) this.turn = (this.turn - PI / 2) % (2 * PI); this.cele = null; var cb = this.celeDone; this.celeDone = null; if (cb) cb(this); }
       else { var s = st.still('scan', this.mood, { help: 1, celebrate: t }).scene; s.yaw = scene.yaw; s.bob = scene.bob; s.cubeTurn = (this.o.keepView ? 0 : s.cubeTurn || 0) + this.turn; scene = s; busy = true; }
     }
+    if (this.lookSpin) {
+      var ls = this.lookSpin, k = clamp01((now - ls.t0) / 420), e = easeInOut(k);
+      if (k >= 0.42 && !ls.swapped) { this.look = ls.next; ls.swapped = true; this.lookSweep = now; }
+      this.turn = ls.from + (PI / 2) * e;
+      if (k >= 1) { this.turn = (ls.from + PI / 2) % (2 * PI); this.look = ls.next; this.lookSpin = null; }
+      busy = true;
+    }
+    if (this.lookSweep && this.cele === null) {
+      var swk = (now - this.lookSweep) / 760;
+      if (swk >= 1) this.lookSweep = 0;
+      else { scene.sweep = swk; busy = true; }
+    }
+    if (this.yawBias) scene.yaw += this.yawBias;
+    if (this.pitchBias) scene.pitch += this.pitchBias;
+    scene.look = this.look;
     if (this.cele === null && this.turn && this.beat === 'hero') scene.cubeTurn = this.turn;
     var dpr = Math.min(G.devicePixelRatio || 1, kit.dprCap || (this.R.software ? 1 : 2), kit.dprCap || (L.W > 900 ? 1.5 : 2));
     this.R.draw({ W: L.W, H: L.H, dpr: dpr, cubes: [{ scene: scene, cx: L.cx, cy: L.cy, S: L.S }] });
@@ -232,8 +254,8 @@
   // ---------- the twist: a finger (or the mouse) on the cube turns the layer it holds ----------
   /**
    * grab: the element that takes the finger (touch-action: pan-y, so an up-and-down drag scrolls the page and a sideways one turns a layer).
-   * grip (may be left out): an element laid over the cube itself (touch-action: none), where every direction turns a layer, as on kubelo.app today.
-   * Without a grip a finger can always scroll the page from the cube; a mouse turns any layer either way.
+   * grip (may be left out): an element laid over the cube itself (touch-action: pan-y too). It takes the finger on the cube the same way: up and down scrolls the page,
+   * sideways turns a layer. A finger can always scroll the page from the cube; a mouse turns any layer either way.
    */
   Cube.prototype.enableTwist = function (grab, grip) {
     var self = this, st = this.story, tw = null;
@@ -254,7 +276,7 @@
         self.taking = true; self.finishAuto(); self.taking = false; took = true;
       }
       if (!st.twistBegin(self.drawn.scene, self.drawn.lay, p.x, p.y, mouse ? 4 : 14)) { if (took && self.onHold) { self.onHold(true); self.onHold(false); } return; }
-      tw = { id: e.pointerId, mouse: mouse, grip: !!(e.target && e.target.closest && e.target.closest('.grip')), x0: p.x, y0: p.y, on: false }; self.tw = tw;
+      tw = { id: e.pointerId, mouse: mouse, x0: p.x, y0: p.y, on: false }; self.tw = tw;
       try { grab.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
       grab.classList.add('held'); if (self.onHold) self.onHold(true); self.tickSoon();
     });
@@ -264,8 +286,8 @@
       if (!tw.on) {
         var dx = p.x - tw.x0, dy = p.y - tw.y0;
         if (Math.hypot(dx, dy) < (tw.mouse ? 4 : 8)) return;
-        // Up and down beside the cube is the page's: the finger scrolls and the cube is left alone. On the grip it is the cube's.
-        if (!tw.mouse && !tw.grip && Math.abs(dy) > Math.abs(dx)) { end(null); return; }
+        // Up and down is the page's, also on the cube: the finger scrolls and the cube is left alone.
+        if (!tw.mouse && Math.abs(dy) > Math.abs(dx)) { end(null); return; }
         tw.on = true; st.twistStart(p.x, p.y);
       } else st.twistMove(p.x, p.y, e.timeStamp || performance.now());
       if (e.cancelable) e.preventDefault();
@@ -296,7 +318,10 @@
     var hull = K.outline(sc, L).hull, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     hull.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
     var cr = this.canvas.getBoundingClientRect(), gr = this.grab.getBoundingClientRect(), kx = L.W ? cr.width / L.W : 1, g = this.o.grip || 0.9, w = (x1 - x0) * g, h = (y1 - y0) * g;
-    this.grip.style.cssText = 'left:' + (cr.left - gr.left + ((x0 + x1) / 2 - w / 2) * kx).toFixed(1) + 'px;top:' + (cr.top - gr.top + ((y0 + y1) / 2 - h / 2) * kx).toFixed(1) + 'px;width:' + (w * kx).toFixed(1) + 'px;height:' + (h * kx).toFixed(1) + 'px';
+    // The rectangles are in the window's pixels, and the grip is styled in the page's own: on a phone in «Desktop site» the page is zoomed (window.kubeloZoom, from
+    // the bit in <head>), and without this the grip grew by the zoom and made the page taller (the 404 page: 1072 against 916 screen pixels, 04.12).
+    var z = G.kubeloZoom || 1, px = function (v) { return (v / z).toFixed(1) + 'px'; };
+    this.grip.style.cssText = 'left:' + px(cr.left - gr.left + ((x0 + x1) / 2 - w / 2) * kx) + ';top:' + px(cr.top - gr.top + ((y0 + y1) / 2 - h / 2) * kx) + ';width:' + px(w * kx) + ';height:' + px(h * kx);
   };
 
   // ---------- Help's row in the page ----------
@@ -326,7 +351,7 @@
     var cube = o.cube, svg = o.svg || null, paths = svg ? svg.querySelectorAll('path') : [], row = o.row || null;
     var V = o.view || { W: 1000, H: 1000, cx: 500, cy: 500, S: 1000 };
     var T = { first: 1500, show: 760, turn: 440, gap: 170, rest: 3200, mix: 85, idle: 2600, grow: 380 }, k; for (k in (o.T || {})) T[k] = o.T[k];
-    var timer = 0, held = false, seen = false, idle = false, state = 'wait', arrow = { mv: null, from: 0 };
+    var timer = 0, held = false, seen = false, active = o.active !== false, idle = false, state = 'wait', arrow = { mv: null, from: 0 };
     function later(ms, fn) { clearTimeout(timer); timer = setTimeout(fn, ms); }
     function setArrow(m, grow) { arrow.mv = m || null; arrow.from = grow ? performance.now() : -1e6; if (svg) svg.classList.toggle('off', !m); cube.tickSoon(); }
     function refresh() { if (row) kit.fillHelp(row, cube.cells(row.children.length)); }
@@ -339,45 +364,52 @@
     function done() { state = 'done'; setArrow(null); cube.celebrate(function () { later(T.rest, mix); }); }
     function free() { return !cube.story.tw && !cube.auto && cube.cele === null; }
     function turnNow(m) {
+      if (!active || !seen) return;
       if (!free()) { later(300, step); return; }
       state = 'turn'; idle = false; if (svg) svg.classList.add('off');
-      cube.play(m, m.half ? T.turn * 1.35 : T.turn, function () { setArrow(null); if (!cube.taking) later(T.gap, step); });
+      cube.play(m, m.half ? T.turn * 1.35 : T.turn, function () { setArrow(null); if (!cube.taking && active) later(T.gap, step); });
     }
     function step() {
-      if (held || cube.reduced || !seen) return;
+      if (held || cube.reduced || !seen || !active) return;
       idle = false;
       var next = cube.next(1)[0]; if (!next) return done();
-      state = 'show'; setArrow(next, true); later(T.show, function () { if (!held) turnNow(next); });
+      state = 'show'; setArrow(next, true); later(T.show, function () { if (!held && active) turnNow(next); });
     }
     function mix() {
-      if (held || cube.reduced || !seen) return;
+      if (held || cube.reduced || !seen || !active) return;
       state = 'mix'; idle = false; var moves = K.parseAlg(o.mix, cube.md), i = 0; cube.quiet = true;
       (function one() {
-        if (cube.taking || held) { cube.quiet = false; refresh(); return; }
+        if (cube.taking || held || !active) { cube.quiet = false; refresh(); return; }
         if (i >= moves.length) { cube.quiet = false; refresh(); later(900, step); return; }
         if (!free()) { later(60, one); return; }
         var m = moves[i++]; cube.play(m, m.half ? T.mix * 1.5 : T.mix, one, true);
       })();
     }
+    function syncRun() {
+      var run = seen && active;
+      cube.show(run);
+      if (!run) { clearTimeout(timer); return; }
+      cube.resize();
+      refresh();
+      if (held || cube.reduced || kit.hold || cube.cele !== null || cube.auto) return;
+      var first = cube.next(1)[0];
+      if (state === 'wait' && first) { state = 'show'; setArrow(first, true); later(T.first, function () { if (!held && active && first) turnNow(first); }); return; }
+      if (first) setArrow(first, true);
+      later(650, cube.left() ? step : mix);
+    }
     // Your own turn has landed: the row and the arrow show the way back from here.
-    cube.onChange = function () { refresh(); if (idle && !held) setArrow(cube.next(1)[0], true); };
+    cube.onChange = function () { refresh(); if (idle && !held && active) setArrow(cube.next(1)[0], true); };
     cube.onHold = function (on) {
       held = on; clearTimeout(timer);
       if (on) { cube.quiet = false; idle = false; setArrow(null); return; }
       // After your own turn Help shows the way back at once, and plays on when you leave the cube alone.
       idle = true; refresh(); setArrow(cube.next(1)[0], true);
-      if (!cube.reduced) later(T.idle, function () { idle = false; if (cube.left()) step(); else done(); });
+      if (!cube.reduced && active) later(T.idle, function () { idle = false; if (cube.left()) step(); else done(); });
     };
     refresh();
     setArrow(cube.next(1)[0], false);
-    kit.inView(o.box || cube.box, function (see) {
-      seen = see; cube.show(see);
-      if (!see) { clearTimeout(timer); return; }
-      if (held || cube.reduced || kit.hold || cube.cele !== null || cube.auto) return;
-      if (state === 'wait') { state = 'show'; var first = cube.next(1)[0]; later(T.first, function () { if (!held && first) turnNow(first); }); return; }
-      later(700, cube.left() ? step : mix);
-    });
-    return { step: step, mix: mix, refresh: refresh };
+    kit.inView(o.box || cube.box, function (see) { seen = see; syncRun(); });
+    return { step: step, mix: mix, refresh: refresh, setActive: function (on) { active = !!on; syncRun(); } };
   };
 
   // ---------- a clock that runs while you look at it ----------

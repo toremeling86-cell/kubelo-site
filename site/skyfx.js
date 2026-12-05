@@ -1,0 +1,255 @@
+/* Kubelo SkyFX: Zero-grain native-Retina WebGL volumetric Norwegian Aurora Borealis
+   + multi-temperature deep-space starfield with subtle orbital parallax.
+   Pauses automatically when off-screen or under prefers-reduced-motion. Zero external deps. */
+(function (G) {
+  'use strict';
+
+  // ---------- 1. ZERO-GRAIN VOLUMETRIC WEBGL AURORA SHADER ----------
+  function initAurora(canvas, reduced) {
+    if (!canvas) return { setActive: function () {} };
+    var gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true });
+    if (!gl) return { setActive: function () {} };
+
+    var VS = 'attribute vec2 aP; varying vec2 vUv; void main(){ vUv = aP * 0.5 + 0.5; gl_Position = vec4(aP, 0.0, 1.0); }';
+    var FS = [
+      'precision highp float;',
+      'varying vec2 vUv;',
+      'uniform float uT;',
+      'uniform vec2 uRes;',
+      'uniform vec2 uMouse;',
+      'float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }',
+      'float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }',
+      'float fbm(vec2 p){ float v = 0.0, a = 0.5; mat2 m = mat2(0.8, 0.6, -0.6, 0.8); for(int i=0;i<4;i++){ v += a * noise(p); p = m * p * 2.02 + vec2(1.7, 9.2); a *= 0.5; } return v; }',
+      'void main(){',
+      '  vec2 uv = vUv;',
+      '  float asp = uRes.x / max(1.0, uRes.y);',
+      '  vec2 p = vec2((uv.x - 0.5) * asp, uv.y);',
+      '  p.x -= (uMouse.x - 0.5) * 0.08;',
+      '  // Horizon mask: keep lower 28% calm over cloud sea, fade softly into top zenith',
+      '  float hMask = smoothstep(0.24, 0.44, uv.y) * smoothstep(0.98, 0.56, uv.y);',
+      '  // Left-side editorial breathing mask so white typography stays 14:1 crisp',
+      '  float xMask = smoothstep(0.14, 0.56, uv.x);',
+      '  float t = uT * 0.14;',
+      '  vec3 col = vec3(0.0);',
+      '  float alphaAcc = 0.0;',
+      '  // Three sweeping overlapping translucent Norwegian aurora curtains',
+      '  for (int i = 0; i < 3; i++) {',
+      '    float fi = float(i);',
+      '    float drift = t * (0.75 + fi * 0.28) + fi * 2.4;',
+      '    float wave = sin(p.x * (1.55 + fi * 0.42) + drift) * 0.14',
+      '               + sin(p.x * (3.1 - fi * 0.5) - drift * 0.65) * 0.065;',
+      '    float ridge = 0.36 + fi * 0.11 + wave + (p.x - 0.25) * (0.16 - fi * 0.03);',
+      '    float dy = uv.y - ridge;',
+      '    // Sharp luminous lower edge, long silky vertical upward curtain rays',
+      '    float lower = smoothstep(-0.045, 0.025, dy);',
+      '    float upper = exp(-max(0.0, dy) * (5.2 - fi * 0.7));',
+      '    float rayX = p.x * (5.5 + fi * 2.4) + fbm(vec2(p.x * 1.6 + drift * 0.35, fi * 3.1)) * 2.6;',
+      '    float rays = 0.42 + 0.58 * pow(0.5 + 0.5 * sin(rayX * 2.4 + fbm(vec2(rayX * 0.5, uv.y * 1.4 - drift * 0.4)) * 3.8), 1.8);',
+      '    float silk = 0.65 + 0.35 * fbm(vec2(p.x * 2.2 - drift * 0.22, uv.y * 2.8 + fi * 4.0));',
+      '    float band = lower * upper * rays * silk * hMask * (0.28 + 0.72 * xMask);',
+      '    // Authentic altitude emission spectrum: bright emerald-mint base -> glacial cyan -> delicate violet top',
+      '    vec3 cLow = vec3(0.18, 0.96, 0.66);',
+      '    vec3 cMid = vec3(0.16, 0.78, 0.88);',
+      '    vec3 cTop = vec3(0.46, 0.26, 0.78);',
+      '    vec3 tint = mix(cLow, cMid, smoothstep(0.02, 0.16, dy));',
+      '    tint = mix(tint, cTop, smoothstep(0.14, 0.36, dy));',
+      '    float w = (i == 0 ? 0.56 : i == 1 ? 0.38 : 0.26);',
+      '    col += tint * band * w;',
+      '    alphaAcc += band * w;',
+      '  }',
+      '  // Soft atmospheric emerald glow reflected into upper haze',
+      '  float haze = smoothstep(0.20, 0.48, uv.y) * smoothstep(0.85, 0.42, uv.y) * xMask * 0.12;',
+      '  col += vec3(0.08, 0.42, 0.36) * haze;',
+      '  alphaAcc = clamp(alphaAcc * 0.92 + haze, 0.0, 0.88);',
+      '  // Subtle vignette dampening on the far right behind ladder reqs for effortless readability',
+      '  float readGuard = 1.0 - 0.16 * smoothstep(0.62, 0.96, uv.x) * smoothstep(0.28, 0.65, uv.y);',
+      '  col *= readGuard * 1.15;',
+      '  gl_FragColor = vec4(col, alphaAcc);',
+      '}'
+    ].join('\n');
+
+    function sh(type, src) {
+      var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      return s;
+    }
+    var prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    var buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var aP = gl.getAttribLocation(prog, 'aP');
+    gl.enableVertexAttribArray(aP);
+    gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
+
+    var uT = gl.getUniformLocation(prog, 'uT');
+    var uRes = gl.getUniformLocation(prog, 'uRes');
+    var uMouse = gl.getUniformLocation(prog, 'uMouse');
+
+    var active = false, raf = 0, mx = 0.5, my = 0.5, tmx = 0.5, tmy = 0.5, t0 = performance.now();
+    if (!reduced) {
+      G.addEventListener('pointermove', function (e) {
+        tmx = e.clientX / Math.max(1, G.innerWidth);
+        tmy = e.clientY / Math.max(1, G.innerHeight);
+      }, { passive: true });
+    }
+
+    function resize() {
+      var dpr = Math.min(G.devicePixelRatio || 1, 1.5);
+      var w = Math.max(2, Math.round(G.innerWidth * dpr));
+      var h = Math.max(2, Math.round(G.innerHeight * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w; canvas.height = h;
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+    G.addEventListener('resize', function () { if (active) { resize(); draw(performance.now()); } });
+
+    function draw(now) {
+      raf = 0;
+      resize();
+      mx += (tmx - mx) * 0.05;
+      my += (tmy - my) * 0.05;
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(prog);
+      gl.uniform1f(uT, reduced ? 4.2 : (now - t0) / 1000 + 3.5);
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform2f(uMouse, mx, my);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (active && !reduced) raf = requestAnimationFrame(draw);
+    }
+
+    return {
+      setActive: function (on) {
+        on = !!on;
+        if (on === active) return;
+        active = on;
+        if (active && !raf) raf = requestAnimationFrame(draw);
+        else if (!active && raf) { cancelAnimationFrame(raf); raf = 0; }
+      }
+    };
+  }
+
+  // ---------- 2. NATIVE-RETINA MULTI-TEMPERATURE STARFIELD + RARE SHOOTING STAR ----------
+  function initStars(canvas, reduced) {
+    if (!canvas) return { setMode: function () {} };
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return { setMode: function () {} };
+
+    var rngSeed = 4219;
+    function rand() { rngSeed = (rngSeed * 16807) % 2147483647; return (rngSeed - 1) / 2147483646; }
+    var palette = ['255,255,255', '214,230,255', '255,246,226', '196,222,255'];
+    var stars = [];
+    for (var i = 0; i < 155; i++) {
+      var yBias = Math.pow(rand(), 1.35) * 0.84; // naturally denser higher up in the sky
+      stars.push({
+        x: rand(),
+        y: yBias,
+        r: 0.45 + Math.pow(rand(), 2.6) * 1.25,
+        a: 0.25 + rand() * 0.65,
+        spd: 0.45 + rand() * 1.4,
+        ph: rand() * Math.PI * 2,
+        c: palette[Math.floor(rand() * palette.length)],
+        depth: 0.2 + rand() * 0.8
+      });
+    }
+
+    var W = 1, H = 1, dpr = 1, targetDensity = 0.42, density = 0.42, allowMeteor = false;
+    var meteor = null, nextMeteorAt = performance.now() + 5200;
+    var raf = 0, hidden = false;
+
+    function resize() {
+      dpr = Math.min(G.devicePixelRatio || 1, 2);
+      W = Math.max(1, G.innerWidth);
+      H = Math.max(1, G.innerHeight);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    G.addEventListener('resize', resize);
+    document.addEventListener('visibilitychange', function () {
+      hidden = document.hidden;
+      if (!hidden && !raf && !reduced) raf = requestAnimationFrame(loop);
+    });
+
+    function loop(now) {
+      raf = 0;
+      if (hidden) return;
+      density += (targetDensity - density) * 0.04;
+      var scrollFrac = Math.min(1, Math.max(0, G.scrollY / Math.max(1, document.documentElement.scrollHeight - H)));
+      ctx.clearRect(0, 0, W, H);
+
+      var t = now * 0.001;
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        var tw = reduced ? 0.85 : (0.62 + 0.38 * Math.sin(t * s.spd + s.ph));
+        var alpha = s.a * tw * density;
+        if (alpha < 0.025) continue;
+        var sy = s.y * H - scrollFrac * 34 * s.depth;
+        if (sy < -4 || sy > H + 4) continue;
+        ctx.fillStyle = 'rgba(' + s.c + ',' + alpha.toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(s.x * W, sy, s.r, 0, 6.2832);
+        ctx.fill();
+      }
+
+      // Ultra-subtle silent shooting star ONLY in Orbit / Zenith deep space (rare & tasteful!)
+      if (!reduced && allowMeteor) {
+        if (!meteor && now >= nextMeteorAt) {
+          meteor = {
+            x: W * (0.18 + Math.random() * 0.58),
+            y: H * (0.08 + Math.random() * 0.24),
+            vx: 520 + Math.random() * 240,
+            vy: 150 + Math.random() * 90,
+            t0: now,
+            dur: 680
+          };
+          nextMeteorAt = now + 9500 + Math.random() * 7500;
+        }
+        if (meteor) {
+          var k = (now - meteor.t0) / meteor.dur;
+          if (k >= 1) { meteor = null; }
+          else {
+            var env = Math.sin(k * Math.PI);
+            var dtSec = (now - meteor.t0) / 1000;
+            var hx = meteor.x + meteor.vx * dtSec;
+            var hy = meteor.y + meteor.vy * dtSec;
+            var tail = 0.14;
+            var tx = hx - meteor.vx * tail;
+            var ty = hy - meteor.vy * tail;
+            var grd = ctx.createLinearGradient(hx, hy, tx, ty);
+            grd.addColorStop(0, 'rgba(245,248,255,' + (0.78 * env).toFixed(3) + ')');
+            grd.addColorStop(1, 'rgba(180,215,255,0)');
+            ctx.strokeStyle = grd;
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(hx, hy);
+            ctx.stroke();
+          }
+        }
+      } else {
+        meteor = null;
+      }
+
+      if (!reduced) raf = requestAnimationFrame(loop);
+    }
+
+    raf = requestAnimationFrame(loop);
+    return {
+      setMode: function (skyName) {
+        targetDensity = skyName === 'clouds' ? 0.52 : skyName === 'aurora' ? 0.82 : (skyName === 'space' || skyName === 'earth' || skyName === 'rise') ? 1.0 : 0.34;
+        allowMeteor = (skyName === 'space' || skyName === 'earth');
+        if (reduced) loop(performance.now());
+      }
+    };
+  }
+
+  G.KubeloSkyFX = { initAurora: initAurora, initStars: initStars };
+})(window);
