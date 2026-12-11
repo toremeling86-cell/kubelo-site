@@ -48,7 +48,7 @@
   --pill:#f5f3ee;
   --pill-ink:#071021;
   --deep:#020714;
-  --maxw:1080px;
+  --maxw:1180px;
   --pad:clamp(20px, 4.6vw / var(--kz,1), 56px);
   --ease:cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -78,12 +78,14 @@ svg.ic{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stro
   background:rgba(3,8,22,0.58);backdrop-filter:blur(12px);
   border-bottom:1px solid rgba(245,243,238,0.08);
 }
-.topbar-inner{width:100%;max-width:var(--maxw);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+/* Merket og pillen flukter med kantene på innholdet (.wrap har margen inni seg, toppfeltet utenfor: derfor minus to marger). Runde 2, punkt 2. */
+.topbar-inner{width:100%;max-width:calc(var(--maxw) - 2 * var(--pad));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
 .brand{display:inline-flex;align-items:center;gap:11px;min-height:44px}
 .brand img{width:28px;height:28px;border-radius:6px}
 .wm{font-weight:600;font-size:0.9375rem;letter-spacing:0.24em;margin-right:-0.24em}
 .top-right{display:flex;align-items:center;gap:14px}
-.back-link{display:inline-flex;align-items:center;gap:6px;font-size:0.9rem;font-weight:500;color:var(--soft);min-height:44px;transition:color 0.2s ease}
+/* Trykkflaten er minst 44 × 44 px, med pila i midten (runde 2, punkt 7). Likt på personvern og regler. */
+.back-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:0.9rem;font-weight:500;color:var(--soft);min-height:44px;min-width:44px;transition:color 0.2s ease}
 .back-link:hover{color:var(--ink)}
 .back-link svg{width:15px;height:15px}
 .lang-pill{
@@ -103,16 +105,21 @@ html[data-lang="nb"] .l-en{display:none!important}
 main,.foot{position:relative;z-index:2;overflow-wrap:break-word}
 .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
 .hero{padding:clamp(44px, 7vw / var(--kz,1), 84px) 0 clamp(30px, 4.5vw / var(--kz,1), 52px)}
+/* Et ord i en overskrift deles aldri (landing-toppfelt, 06.12). Det lengste ordet i tittelen er 3,18 em på engelsk («Kubelo») og 4,17 em på norsk («lansering»), målt i 600-vekt med bokstavavstand -0,032 em:
+   størrelsen er høyst bredden innenfor margene delt på 3,4 og 4,4 (luft på ca. 6 %). Det slår bare inn under ca. 150 og 190 px (200 % sidezoom på en telefon); fra 320 px og opp er tittelen som før. */
 h1{
-  margin:0;font-weight:600;font-size:clamp(2.2rem, 4.5vw / var(--kz,1), 3.6rem);overflow-wrap:break-word;
+  margin:0;font-weight:600;font-size:min(clamp(2.2rem, 4.5vw / var(--kz,1), 3.6rem), (100cqi - 2 * var(--pad)) / 3.4);overflow-wrap:break-word;
   line-height:1.06;letter-spacing:-0.032em;text-wrap:balance;max-width:17ch;
 }
+#nb h1{font-size:min(clamp(2.2rem, 4.5vw / var(--kz,1), 3.6rem), (100cqi - 2 * var(--pad)) / 4.4)}
 .lead{
   margin:18px 0 0;font-size:clamp(1.06rem, 1.35vw / var(--kz,1), 1.2rem);line-height:1.54;
   color:var(--soft);max-width:48ch;text-wrap:pretty;
 }
 
 /* Two-column layout */
+/* Siden er like bred som forsiden (1180, Wings valg B 06.12), så merket og pillen står likt på alle sidene. Kortraden går over hele bredden, flukt med merket
+   og pillen (runde 2c). Teksten inni kortene holdes smal med en maks-bredde i ch (under), så ingen linje blir mye lengre enn ca. 70 tegn. */
 .grid{
   display:grid;grid-template-columns:minmax(0, 1.12fr) minmax(0, 0.88fr);
   gap:clamp(28px, 4.5vw / var(--kz,1), 56px);align-items:start;
@@ -148,6 +155,10 @@ h1{
 }
 .btn-primary:hover{background:#ffffff;transform:translateY(-2px)}
 .btn-primary svg{width:18px;height:18px}
+/* Knappenavnet i brødteksten (fet skrift på engelsk, «…» på norsk) og tegnet rett etter står som én enhet: det flyttes hele til neste linje, og tegnet blir aldri alene (rad 6c).
+   Er navnet bredere enn linja (200 % sidezoom, under ca. 190 px), brytes det inni og går ikke ut av kolonnen. */
+.kn{display:inline-block;max-width:100%}
+.btn-primary span,.btn-outline span{text-wrap:balance}
 
 .btn-outline{
   display:inline-flex;align-items:center;gap:10px;min-height:48px;margin-top:16px;padding:0 22px;border-radius:999px;
@@ -189,6 +200,10 @@ h1{
   font-size:0.88rem;line-height:1.58;color:var(--muted);
 }
 .privacy-note em{font-style:normal;color:var(--soft);font-weight:600}
+/* Lesebredden i kortene (runde 2c): kortene går over hele bredden, men tekstlinjene holdes på høyst ca. 70 tegn. Avsnittene får en maks-bredde i ch,
+   og boksen om personvern beholder bredden sin, men får like mye luft til høyre som teksten ikke skal bruke. */
+.step p,.android-notes p,.card p{max-width:50ch}
+.privacy-note{padding-right:max(22px, 100% - 50ch - 22px)}
 
 /* Footer */
 .foot{padding:28px 0 38px}
@@ -204,11 +219,34 @@ h1{
 @container kl (max-width: 860px){
   .topbar{min-height:62px}
   .topbar .back-link span,html[data-lang="nb"] .topbar .back-link span.l-nb{display:none!important}
+  /* Bare pila vises: den har luft nok i sin egen flate, så mellomrommet til pillen er lite. Da får toppfeltet plass på én rad i 320 px. */
+  .top-right{gap:4px}
   .grid{grid-template-columns:minmax(0, 1fr)}
   .android-col,.card{padding:22px 20px 24px}
-  .btn-primary,.btn-outline{width:100%;justify-content:center}
+  .btn-primary,.btn-outline{width:100%;justify-content:center;padding:0 18px;gap:8px}
   .foot-inner{justify-content:center;text-align:center}
-  .foot nav{justify-content:center}
+  /* Bunnlinja to og to, så ingen lenke står alene på en rad (Wing 06.12, runde 2). Hver lenke tar en halv rad. Er et ord for bredt for en halv rad (200 % tekst),
+     får lenken raden alene i stedet for å gå ut av skjermen. Likt på personvern, regler og testersiden. */
+  .foot nav{flex:1 1 100%;justify-content:center;gap:0 26px}
+  .foot nav a{flex:0 0 calc(50% - 13px);justify-content:center}
+}
+/* Svært smalt (200 % sidezoom på en telefon, ca. 160–195 px): «testgruppen» (5,65 em i overskriftene i stegene, 600-vekt med bokstavavstand -0,018 em) skal få plass i kortet uten å deles (landing-toppfelt, 06.12).
+   Margene blir litt mindre, linja med prikkene går bort (stegene har tallet i overskriften), og overskriften i stegene er høyst plassen delt på 6,1 (luft på ca. 8 %).
+   Plassen er bredden minus 2 × 16 px marg og 2 × 14 px i kortet. Toppfeltet ruller bort med siden i stedet for å stå fast: det går over to rader her og ville ellers
+   dekket omtrent en tredel av skjermen (Wing 06.12, runde 2). Fra 300 px og opp er alt som før. */
+@container kl (max-width: 300px){
+  .topbar,.wrap{--pad:16px}
+  .topbar{position:relative}
+  /* Pila og pillen står på egen rad her, og pillen blir litt smalere: 44 + 4 + 76 px får plass i 128. */
+  .lang-pill button{padding:5px 8px}
+  .android-col,.card{padding:18px 14px 20px;border-radius:22px}
+  /* Knappene: ikonet går bort og polstringen blir liten, så teksten får mest mulig plass («Open the / tester group» i stedet for ett ord per linje). */
+  .btn-primary,.btn-outline{padding:0 8px;gap:0;font-size:0.9rem}
+  .btn-primary svg,.btn-outline svg{display:none}
+  .steps{padding-left:0}
+  .steps::before,.step::before{display:none}
+  .step h2{font-size:min(1.25rem, (100cqi - 60px) / 6.1)}
+  .foot nav a{flex-basis:100%}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition-duration:0.01ms!important}
@@ -248,7 +286,7 @@ h1{
     <div class="l-en" id="en" lang="en">
       <section class="hero">
         <h1>Test Kubelo before launch</h1>
-        <p class="lead">Kubelo is a free cube app for Android and iPhone. There&rsquo;s still time to become a tester. On Android, it takes two steps.</p>
+        <p class="lead">Kubelo is a free cube app for Android and iPhone. There&rsquo;s still time to become a tester. Signing up on Android takes two steps.</p>
       </section>
 
       <div class="grid">
@@ -256,48 +294,48 @@ h1{
           <div class="steps">
             <section class="step" data-n="1" aria-labelledby="en-1">
               <h2 id="en-1">1. Join the tester group</h2>
-              <p>Sign in with the Google account you use for the Play Store, then tap &ldquo;Join group&rdquo;.</p>
+              <p>Tap <span class="kn"><strong>Open the tester group</strong></span> and sign in with the Google account you use for Google Play. Then tap <span class="kn"><strong>Join group</strong>.</span></p>
               <a class="btn-primary" hidden data-link="GRUPPE_URL" href="#" target="_blank" rel="noopener">
                 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                <span>Join the group</span>
+                <span>Open the tester group</span>
               </a>
-              <p class="soon" data-soon="GRUPPE_URL">The group link comes here soon</p>
+              <p class="soon" data-soon="GRUPPE_URL">Tester group link coming soon.</p>
             </section>
 
             <section class="step" data-n="2" aria-labelledby="en-2">
-              <h2 id="en-2">2. Become a tester in Google Play</h2>
-              <p>Open the test link, tap &ldquo;Become a tester&rdquo;, and install Kubelo from Google Play.</p>
+              <h2 id="en-2">2. Become a tester on Google Play</h2>
+              <p>Tap <span class="kn"><strong>Open Google Play</strong>,</span> then tap <span class="kn"><strong>Become a tester</strong></span> and install Kubelo.</p>
               <a class="btn-outline" hidden data-link="PLAY_TEST_URL" href="#" target="_blank" rel="noopener">
                 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>
-                <span>Become a tester</span>
+                <span>Open Google Play</span>
               </a>
-              <p class="soon" data-soon="PLAY_TEST_URL">The Google Play link comes here soon</p>
+              <p class="soon" data-soon="PLAY_TEST_URL">Google Play link coming soon.</p>
             </section>
           </div>
 
           <div class="android-notes">
-            <p>Keep the app installed, and open it now and then. You&rsquo;ll sometimes get a short mission that takes about two minutes.</p>
+            <p>Keep the app installed and open it once in a while. We&rsquo;ll occasionally have a task that takes about two minutes.</p>
             <p>You don&rsquo;t need to be technical. If you&rsquo;re short on time, installing the app is enough.</p>
           </div>
         </section>
 
         <div class="side-col">
           <section class="card" id="iphone-en" aria-labelledby="en-i">
-            <h2 id="en-i">On iPhone</h2>
-            <p>Open this page on your iPhone and tap the button below. If you don&rsquo;t have TestFlight, Apple&rsquo;s app for testing, Apple asks you to get it first. Then install Kubelo in TestFlight. You need iOS 16.4 or later.</p>
+            <h2 id="en-i">iPhone</h2>
+            <p>Open this page on your iPhone and tap <span class="kn"><strong>Test on iPhone</strong>.</span> If you don&rsquo;t have Apple&rsquo;s TestFlight app yet, you&rsquo;ll be asked to install it first. Then install Kubelo in TestFlight (iOS 16.4 or later).</p>
             <a class="btn-outline" hidden data-link="TESTFLIGHT_URL" href="#" target="_blank" rel="noopener">
               <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 18h3"/></svg>
               <span>Test on iPhone</span>
             </a>
-            <p>Have an Android phone too? You can test on both.</p>
+            <p>If you also have an Android phone, you can test on both.</p>
           </section>
 
           <section class="card promise" id="promise-en" aria-labelledby="en-p">
-            <h2 id="en-p">Thank you for testing</h2>
-            <p>As an Android tester, you get everything in the Kubelo app free for as long as it exists, including anything we may charge for later. This promise covers the Google account you test with. You just need to join the tester group before Kubelo is available to everyone on Google Play. Tore Meling, who makes Kubelo, decides how long the app exists. We can&rsquo;t see who tests on iPhone, so the promise only covers Android testers.</p>
+            <h2 id="en-p">The tester promise</h2>
+            <p>As a thank-you, Android testers get everything in the Kubelo app free for as long as the app exists. That includes anything we might charge for later. The tester promise is tied to the Google account you test with. All you need to do is join the tester group before Kubelo is available to everyone on Google Play. How long the app exists is up to Tore Meling, creator of Kubelo. We can&rsquo;t see who&rsquo;s testing on iPhone, so the tester promise only applies to Android testers.</p>
           </section>
 
-          <p class="privacy-note"><em>Privacy:</em> Only Tore Meling, who makes Kubelo, can see who is in the group. We use your email address only for the test and the tester promise. You can leave the group at any time. You must be 13 or older. On Android, you sign up through Google. On iPhone, you join through Apple&rsquo;s TestFlight, and we can&rsquo;t see who joins there. Kubelo collects nothing on this page and sets no cookies.</p>
+          <p class="privacy-note"><em>Privacy:</em> Only Tore Meling can see who&rsquo;s in the tester group. We only use your email address for testing and to honor the tester promise. You can leave the group at any time. Testers must be 13 or older. On Android, you sign up through Google. On iPhone, you join through Apple&rsquo;s TestFlight app, and we can&rsquo;t see who&rsquo;s testing. This page doesn&rsquo;t collect any data or use cookies.</p>
         </div>
       </div>
     </div>
@@ -305,57 +343,57 @@ h1{
     <!-- NORWEGIAN (exact #nb block from landing/tester/index.html) -->
     <div class="l-nb" id="nb" lang="nb">
       <section class="hero">
-        <h1>Test Kubelo før lanseringen</h1>
-        <p class="lead">Kubelo er en gratis kubeapp for Android og iPhone. Du har fortsatt sjansen til å bli tester før den kommer ut. På Android er det to korte steg.</p>
+        <h1>Test Kubelo før lansering</h1>
+        <p class="lead">Kubelo er en gratis kubeapp for Android og iPhone. Du rekker fortsatt å bli tester. På Android melder du deg på i to steg.</p>
       </section>
 
       <div class="grid">
         <section class="android-col" aria-label="Android">
           <div class="steps">
             <section class="step" data-n="1" aria-labelledby="nb-1">
-              <h2 id="nb-1">1. Bli med i testergruppen</h2>
-              <p>Bruk Google-kontoen du har i Play Butikk, og trykk «Bli med i gruppen».</p>
+              <h2 id="nb-1">1. Bli med i testgruppen</h2>
+              <p>Trykk på <span class="kn">«Til testgruppen»,</span> så kommer du til gruppen hos Google. Logg inn med Google-kontoen du bruker i Google Play, og trykk på <span class="kn">«Bli med i gruppen».</span></p>
               <a class="btn-primary" hidden data-link="GRUPPE_URL" href="#" target="_blank" rel="noopener">
                 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                <span>Bli med i gruppen</span>
+                <span>Til testgruppen</span>
               </a>
-              <p class="soon" data-soon="GRUPPE_URL">Lenken til gruppen kommer her snart</p>
+              <p class="soon" data-soon="GRUPPE_URL">Lenken til testgruppen kommer snart.</p>
             </section>
 
             <section class="step" data-n="2" aria-labelledby="nb-2">
               <h2 id="nb-2">2. Bli tester i Google Play</h2>
-              <p>Åpne testlenken, trykk «Bli tester» og installer Kubelo fra Google Play.</p>
+              <p>Trykk på <span class="kn">«Til Google Play».</span> Der velger du å bli tester, og så installerer du Kubelo.</p>
               <a class="btn-outline" hidden data-link="PLAY_TEST_URL" href="#" target="_blank" rel="noopener">
                 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>
-                <span>Bli tester</span>
+                <span>Til Google Play</span>
               </a>
-              <p class="soon" data-soon="PLAY_TEST_URL">Lenken til Google Play kommer her snart</p>
+              <p class="soon" data-soon="PLAY_TEST_URL">Lenken til Google Play kommer snart.</p>
             </section>
           </div>
 
           <div class="android-notes">
-            <p>Behold appen, og åpne den nå og da. Av og til får du et lite oppdrag som tar rundt to minutter.</p>
-            <p>Du trenger ikke være teknisk. Har du lite tid, holder det å installere appen.</p>
+            <p>La appen ligge på telefonen og åpne den innimellom. Av og til får du en liten oppgave som tar rundt to minutter.</p>
+            <p>Du trenger ikke være teknisk anlagt. Har du lite tid, holder det å installere appen.</p>
           </div>
         </section>
 
         <div class="side-col">
           <section class="card" id="iphone-nb" aria-labelledby="nb-i">
-            <h2 id="nb-i">På iPhone</h2>
-            <p>Åpne denne siden på iPhonen og trykk på knappen under. Mangler du TestFlight, Apples app for testing, ber Apple deg hente den først. Så installerer du Kubelo i TestFlight. Du trenger iOS 16.4 eller nyere.</p>
+            <h2 id="nb-i">iPhone</h2>
+            <p>Åpne denne siden på iPhonen og trykk på <span class="kn">«Test på iPhone»</span> for å installere Kubelo via Apples testapp TestFlight. Har du ikke TestFlight fra før, får du beskjed om å laste den ned først. Du trenger iOS 16.4 eller nyere.</p>
             <a class="btn-outline" hidden data-link="TESTFLIGHT_URL" href="#" target="_blank" rel="noopener">
               <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 18h3"/></svg>
               <span>Test på iPhone</span>
             </a>
-            <p>Har du en Android-telefon også? Du kan teste på begge.</p>
+            <p>Har du en Android-telefon også, kan du teste på begge.</p>
           </section>
 
           <section class="card promise" id="promise-nb" aria-labelledby="nb-p">
-            <h2 id="nb-p">Takk for at du tester</h2>
-            <p>Som Android-tester får du alt i Kubelo-appen gratis så lenge den finnes, også det vi kanskje tar betalt for senere. Dette løftet gjelder Google-kontoen du tester med. Du må bare bli med i testergruppen før Kubelo kommer ut for alle på Google Play. Tore Meling, som lager Kubelo, avgjør hvor lenge appen finnes. På iPhone ser vi ikke hvem som tester, så der kan vi ikke knytte løftet til noen.</p>
+            <h2 id="nb-p">Løftet til testerne</h2>
+            <p>Som takk får Android-testere alt i Kubelo-appen gratis så lenge appen finnes, også det vi kanskje tar betalt for senere. Løftet er knyttet til Google-kontoen du tester med. Det eneste vilkåret er at du blir med i testgruppen før lansering på Google Play. Tore Meling, som lager Kubelo, avgjør hvor lenge appen finnes. Vi ser ikke hvem som tester på iPhone, så løftet gjelder bare Android-testere.</p>
           </section>
 
-          <p class="privacy-note"><em>Personvern:</em> Bare Tore Meling, som lager Kubelo, kan se hvem som er i gruppen. Vi bruker e-postadressen din bare til testen og til løftet til testerne. Du kan gå ut av gruppen når du vil. Du må være minst 13 år. På Android skjer påmeldingen hos Google. På iPhone skjer den i Apples TestFlight, og der kan vi ikke se hvem som blir med. Kubelo samler ikke inn noe på denne siden og setter ingen informasjonskapsler.</p>
+          <p class="privacy-note"><em>Personvern:</em> Bare Tore Meling kan se hvem som er i testgruppen. Vi bruker e-postadressen din bare til testen og for å holde løftet til testerne. Du kan gå ut av gruppen når du vil. Du må være 13 år eller eldre. På Android melder du deg på hos Google. På iPhone blir du med via Apples TestFlight, og der ser vi ikke hvem som deltar. Denne siden samler ikke inn data og bruker ikke informasjonskapsler.</p>
         </div>
       </div>
     </div>

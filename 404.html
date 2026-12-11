@@ -60,7 +60,7 @@ html[data-lang="nb"] span.l-nb{display:inline!important}
 html[data-lang="nb"] .l-en{display:none!important}
 
 /* Orbital Zenith backdrop */
-.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#010208}
 .sky img{position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;object-position:50% 68%;filter:brightness(0.84) saturate(1.06)}
 .sky::after{
   content:'';position:absolute;inset:0;
@@ -84,6 +84,10 @@ html[data-lang="nb"] .l-en{display:none!important}
 }
 .lang-pill button{padding:5px 12px;border-radius:999px;font-weight:600;color:var(--muted);transition:all 0.2s ease}
 .lang-pill button.on{background:var(--pill);color:var(--pill-ink)}
+/* Svært smalt (200 % sidezoom på en telefon, ca. 160–195 px): merket og språkvalget får ikke plass på én linje, så språkvalget går ned på egen linje i stedet for ut av skjermen (landing-toppfelt, 06.12). */
+@container kl (max-width: 260px){
+  .topbar{height:auto;min-height:56px;flex-wrap:wrap;row-gap:6px;padding-top:6px;padding-bottom:6px}
+}
 
 /* Center orbital stage */
 .stage-wrap{
@@ -99,8 +103,10 @@ html[data-lang="nb"] .l-en{display:none!important}
   color:rgba(154,202,255,0.88);font-variant-numeric:tabular-nums;
 }
 .eyebrow i{width:6px;height:6px;border-radius:50%;background:rgba(154,202,255,0.9);display:block}
+/* Et ord i tittelen deles aldri: «course.» er 3,34 em, så størrelsen er høyst bredden innenfor margene (20 px på hver side) delt på 3,6. Det slår bare inn under ca. 185 px
+   (200 % sidezoom på en telefon); ellers er tittelen som før (landing-toppfelt, 06.12). */
 h1{
-  margin:0;font-size:clamp(2.5rem, 5.2vw / var(--kz,1), 4.25rem);
+  margin:0;font-size:min(clamp(2.5rem, 5.2vw / var(--kz,1), 4.25rem), (100cqi - 40px) / 3.6);
   line-height:1.02;font-weight:600;letter-spacing:-0.036em;text-wrap:balance;
 }
 .lead{
@@ -131,9 +137,10 @@ h1{
 .orbit-cube canvas{position:absolute;inset:0;width:100%;height:100%;opacity:1;transition:opacity 0.35s ease}
 .orbit-cube.live canvas{opacity:1}
 .orbit-cube .grip{position:absolute;border-radius:50%;touch-action:pan-y;cursor:grab;z-index:4}
+/* Linja under kuben har kontrast minst 4,5:1 mot det som faktisk ligger bak (K6/K7, 06.12): med --muted (0,52) var den 4,58:1 på 1280 × 720, så den er litt lysere. */
 .orbit-hint{
   margin-top:10px;display:flex;align-items:center;gap:12px;
-  font-size:0.84rem;color:var(--muted);
+  font-size:0.84rem;color:rgba(245,243,238,0.62);
 }
 .mini-btn{
   padding:4px 11px;border-radius:999px;border:1px solid rgba(245,243,238,0.2);
@@ -221,7 +228,7 @@ h1{
       <div class="grip"></div>
     </div>
     <div class="orbit-hint">
-      <span id="orbit-status"><span class="l-en">Drag any layer to turn it</span><span class="l-nb">Dra i kuben for å vri den</span></span>
+      <span id="orbit-status"><span class="l-en">Drag any layer to turn it.</span><span class="l-nb">Dra på kuben for å vri et lag.</span></span>
       <button type="button" class="mini-btn" id="orbit-reset"><span class="l-en">Reset</span><span class="l-nb">Nullstill</span></button>
     </div>
   </div>
@@ -244,10 +251,32 @@ h1{
 <script>
 (function () {
   var mq = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  var st = null;
+
+  /*
+   * Linja under kuben («Drag any layer to turn it.» og Reset) står aldri på den lyse stripa over jorda (K7, 06.12: på PC lå den midt på stripa).
+   * Stripa er fra kanten og stripe px ned (skyfx.js, groundOf). Ligger linja på den eller mindre enn LUFT px over den, flyttes himmelbildet ned til kanten er LUFT px
+   * under linja. Bare ned: der linja står under stripa, nede på jorda (en lav telefon), flyttes ingenting. Toppen av bildet er svart rom, som .sky bak.
+   */
+  var LUFT = 18;
+  var skyImg = document.querySelector('.sky img'), hint = document.querySelector('.orbit-hint');
+  function overJorda() {
+    if (!window.KubeloSkyFX || !skyImg || !hint) return;
+    skyImg.style.transform = '';
+    var g = KubeloSkyFX.groundOf(skyImg), r = hint.getBoundingClientRect(), kant = Infinity;
+    for (var x = r.left; x <= r.right + 8; x += 8) kant = Math.min(kant, g.at(Math.min(x, r.right)));
+    if (!isFinite(kant) || r.top > kant + g.stripe || r.bottom + LUFT <= kant) return;
+    skyImg.style.transform = 'translateY(' + Math.ceil(r.bottom + LUFT - kant) + 'px)';
+  }
+  function plasser() { overJorda(); if (st) st.setMode('earth'); }
+  overJorda();
   if (window.KubeloSkyFX) {
-    var st = KubeloSkyFX.initStars(document.getElementById('stars'), !!(mq && mq.matches));
+    st = KubeloSkyFX.initStars(document.getElementById('stars'), !!(mq && mq.matches));
     st.setMode('earth');
   }
+  if (!skyImg.complete) skyImg.addEventListener('load', plasser);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(plasser);
+  window.addEventListener('resize', plasser);
 
   function setLang(l) {
     l = l === 'nb' ? 'nb' : 'en';
@@ -261,6 +290,7 @@ h1{
       var base = a.getAttribute('href').split('?')[0];
       a.setAttribute('href', l === 'nb' ? base + '?lang=no' : base);
     });
+    plasser();
   }
   var q = new URLSearchParams(location.search);
   var ql = q.get('lang');

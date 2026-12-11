@@ -91,7 +91,7 @@
     if (kit.hold) this.story.swayHold = true;
     this.turn = o.turn || 0; this.look = o.look || 'matte'; this.lookSpin = null; this.lookSweep = 0; this.yawBias = 0; this.pitchBias = 0; this.cele = null; this.celeDone = null; this.auto = null; this.tw = null; this.raf = 0; this.last = 0; this.on = true; this.live = false; this.taking = false;
     this.drawn = null; this.lay = null; this.beat = o.beat || 'hero'; this.p = 0; this.quiet = false; this.gripKey = '';
-    this.onChange = o.onChange || null; this.onFrame = o.onFrame || null; this.layFn = o.lay || null;
+    this.onChange = o.onChange || null; this.onAim = o.onAim || null; this.onFrame = o.onFrame || null; this.layFn = o.lay || null;
     var apply = this.story.applyTwist;
     this.story.applyTwist = function (mv) {
       apply.call(this, mv);
@@ -99,6 +99,11 @@
       if (isSolved(this.free.cols, self.md)) this.free.history.length = 0;
       if (self.onChange && !self.quiet) self.onChange(self, mv);
     };
+    // onAim(cube, target, angle[, { left, ms, linear }]): a layer is aimed (finger lifted, key, move played).
+    var tEnd = this.story.twistEnd, tKey = this.story.turnKey;
+    function aim(st, on) { var w = st.tw; if (on && w && w.target && self.onAim) self.onAim(self, w.target, w.angle); }
+    this.story.twistEnd = function (t) { var on = this.tw && this.tw.on; tEnd.call(this, t); aim(this, on); };
+    this.story.turnKey = function (f, p) { var ok = tKey.call(this, f, p); aim(this, ok); return ok; };
     this._frame = function (now) { self.frame(now); };
     if (o.alg !== undefined) this.setState(o.alg);
   }
@@ -128,8 +133,16 @@
     this.tickSoon();
   };
   Cube.prototype.resize = function () { this.lay = null; this.gripKey = ''; this.tickSoon(); };
+  /**
+   * Tettheten uten grafikkort (programvare): kuben tegnes med minst SOFT_S piksler over i lerretet, høyst med tetthet 2, og ellers med 1 som før.
+   * Med 1 for alle ble den minste kuben, på 404 i en lav telefon (167 × 167 px, kuben 120 px), tegnet med 120 piksler og forstørret: kornete og med takkete kanter,
+   * mens kubene på forsiden er 189–227 px (K11, 06.12). Med SOFT_S = 200 får 404 tetthet 1,67 (lerretet 279 × 279), og forsiden er som før eller litt over.
+   */
+  var SOFT_S = 200;
+  function softDpr(S) { return Math.min(2, Math.max(1, SOFT_S / Math.max(1, S))); }
   Cube.prototype.frame = function (now) {
     this.raf = 0;
+    var gap = this.last ? now - this.last : 0; if (gap > 2.5 && gap < 40) this.fms = this.fms ? this.fms * 0.9 + gap * 0.1 : gap;
     var dt = Math.min(0.05, Math.max(0, (now - (this.last || now)) / 1000)); this.last = now;
     var L = this.layFn ? this.measure() : (this.lay || this.measure()); if (!L || !(L.S > 1)) return;
     if (this.auto) this.autoStep(now);
@@ -155,7 +168,7 @@
     if (this.pitchBias) scene.pitch += this.pitchBias;
     scene.look = this.look;
     if (this.cele === null && this.turn && this.beat === 'hero') scene.cubeTurn = this.turn;
-    var dpr = Math.min(G.devicePixelRatio || 1, kit.dprCap || (this.R.software ? 1 : 2), kit.dprCap || (L.W > 900 ? 1.5 : 2));
+    var dpr = Math.min(G.devicePixelRatio || 1, kit.dprCap || (this.R.software ? softDpr(L.S) : 2), kit.dprCap || (L.W > 900 ? 1.5 : 2));
     this.R.draw({ W: L.W, H: L.H, dpr: dpr, cubes: [{ scene: scene, cx: L.cx, cy: L.cy, S: L.S }] });
     this.drawn = { scene: scene, lay: L };
     if (!this.live) { this.live = true; this.box.classList.add('live'); }
@@ -180,7 +193,7 @@
   /** Plays one move by itself over ms (eased), as Help's own hand. done() when it has landed. */
   Cube.prototype.play = function (mv, ms, done, linear) {
     if (this.story.tw || this.auto || this.cele !== null) return false;
-    if (this.reduced || !(ms > 0)) { this.story.applyTwist(K.moveOf(mv.axis, mv.layers, mv.turns, this.md)); this.tickSoon(); if (done) done(this); return true; }
+    if (this.reduced || !(ms > 0)) { if (this.onAim) this.onAim(this, mv.turns * PI / 2, 0); this.story.applyTwist(K.moveOf(mv.axis, mv.layers, mv.turns, this.md)); this.tickSoon(); if (done) done(this); return true; }
     this.story.tw = { hit: null, axis: mv.axis, sign: 1, layers: mv.layers.slice(), angle: 0, target: null, on: true, samples: [] };
     this.auto = { mv: mv, t0: 0, ms: ms, done: done, linear: !!linear };
     this.tickSoon(); return true;
@@ -188,8 +201,9 @@
   Cube.prototype.autoStep = function (now) {
     var a = this.auto, tw = this.story.tw; if (!a) return;
     if (!tw) { this.auto = null; return; }
-    if (!a.t0) a.t0 = now;
-    var k = clamp01((now - a.t0) / a.ms), goal = a.mv.turns * PI / 2;
+    var goal = a.mv.turns * PI / 2;
+    if (!a.t0) { a.t0 = now; if (this.onAim) this.onAim(this, goal, 0, { left: a.ms - Math.max(0, performance.now() - now), ms: a.ms, linear: a.linear }); }
+    var k = clamp01((now - a.t0) / a.ms);
     tw.angle = goal * (a.linear ? k : easeInOut(k));
     if (k >= 1) this.finishAuto();
   };
@@ -345,7 +359,8 @@
    * The arrow for the next move grows on the cube, the layer turns, and so on until the cube is solved. Then the one celebration, a rest,
    * the cube is mixed again as it was, and Help starts over. A finger on the cube stops it: Help shows the way back from wherever the cube is,
    * and goes on by itself when the cube has been left alone for a while. With reduced motion nothing moves by itself; the arrow still follows your own turns.
-   * o: { cube, svg (the .mv overlay), row (the .help row, or none), mix (the moves that mix it), box (what must be on the screen), view (the svg's viewBox as a lay), T (timings in ms) }
+   * o: { cube, svg (the .mv overlay), row (the .help row, or none), mix (the moves that mix it), box (what must be on the screen), view (the svg's viewBox as a lay), T (timings in ms),
+   *      onRow(cube) (called each time the row is filled, also after a new mix: the line under the cube is set there, so it always says what the row shows) }
    */
   kit.helpLoop = function (o) {
     var cube = o.cube, svg = o.svg || null, paths = svg ? svg.querySelectorAll('path') : [], row = o.row || null;
@@ -354,7 +369,7 @@
     var timer = 0, held = false, seen = false, active = o.active !== false, idle = false, state = 'wait', arrow = { mv: null, from: 0 };
     function later(ms, fn) { clearTimeout(timer); timer = setTimeout(fn, ms); }
     function setArrow(m, grow) { arrow.mv = m || null; arrow.from = grow ? performance.now() : -1e6; if (svg) svg.classList.toggle('off', !m); cube.tickSoon(); }
-    function refresh() { if (row) kit.fillHelp(row, cube.cells(row.children.length)); }
+    function refresh() { if (row) kit.fillHelp(row, cube.cells(row.children.length)); if (o.onRow) o.onRow(cube); }
     cube.onFrame = function (c, scene) {
       if (!svg) return;
       var m = arrow.mv, d = '';

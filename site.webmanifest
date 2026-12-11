@@ -1,7 +1,7 @@
 {
   "name": "Kubelo",
   "short_name": "Kubelo",
-  "description": "Solve on the screen, scan your real cube, or connect a GAN smart cube. Free. No account. No ads.",
+  "description": "Solve on screen, scan your real cube, or connect a GAN smart cube. Free. No ads. No account.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",

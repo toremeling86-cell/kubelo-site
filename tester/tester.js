@@ -7,7 +7,7 @@
   var root = document.documentElement;
   var TITLE = {
     en: 'Test Kubelo before launch – Kubelo',
-    nb: 'Test Kubelo før lanseringen – Kubelo'
+    nb: 'Test Kubelo før lansering – Kubelo'
   };
   var DESC = {
     en: 'Kubelo is a free cube app for Android and iPhone. Become a tester before launch.',
