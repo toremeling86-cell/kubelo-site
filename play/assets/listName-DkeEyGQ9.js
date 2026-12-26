@@ -1,0 +1,1 @@
+import"./contract-CPyBdS3W.js";import{t as e}from"./board-BOqhJNs0.js";function t(e,t){return e===3&&t.linked&&t.serverSmart===!0?33:e}function n(t){return e(t===33?`league.size.smart`:t===2?`list.name.2`:`list.name.3`)}function r(t,n,r){return t.playerId!==r?.playerId&&n.some(e=>e.playerId===t.playerId)?e(`board.blocked`):t.name}export{t as n,r,n as t};

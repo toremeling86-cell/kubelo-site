@@ -1,0 +1,1 @@
+import{n as e}from"./react-CFYXFdqO.js";var t=e(e=>({overlay:null,toast:null,pending:!1,skip:null,openCubes:null,keepPrevious:null,dismissToast:null,setOverlay:t=>e({overlay:t}),setToast:t=>e({toast:t}),setPending:t=>e({pending:t}),setHandlers:t=>e(t),clear:()=>e({overlay:null,toast:null,pending:!1,skip:null,openCubes:null,keepPrevious:null,dismissToast:null})}));export{t};

@@ -1,0 +1,1 @@
+import{t as e}from"./smartLinked-B92guKoB.js";function t(){let t=e.getState().path;return t&&t.live()?t:null}var n=()=>e(e=>e.linked&&e.path!==null&&e.path.live());export{n,t};

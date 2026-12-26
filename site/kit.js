@@ -15,7 +15,9 @@
     dprCap: q.has('skarp') ? Math.max(1, parseFloat(q.get('skarp')) || 2) : 0,
     /** ?hold keeps what plays by itself at its first frame (for the captures and the tests), also the cube's slow sway: it stands in its rest pose until it is turned. */
     hold: q.has('hold'),
-    q: q
+    q: q,
+    /** The highest pixel ratio a cube is drawn at with a GPU: a Galaxy S23 shows the page at 1080 / 338 = 3.2, and with 2 the edges of the cube were jagged (26.12.2026). A phone too slow for it gets 2 for the rest of the visit (Cube.prototype.pace). */
+    dprMax: 3.2
   };
 
   // ---------- loading ----------
@@ -59,11 +61,70 @@
    * They are fetched 250 px before they are reached, so the first screen never pays for them.
    */
   kit.lazy = function (wide) {
-    var set = function (im) { var src = (wide && im.getAttribute('data-wide')) || im.getAttribute('data-src'); if (src) { im.src = src; im.removeAttribute('data-src'); } };
+    var pending = [], failed = [], raf = 0, io = null, delays = [400, 1200, 2800];
+    function detach() {
+      if (pending.length) return;
+      if (io) { io.disconnect(); io = null; }
+      G.removeEventListener('scroll', onScroll);
+      G.removeEventListener('resize', check);
+      G.removeEventListener('hashchange', check);
+    }
+    function start(im) {
+      var idx = pending.indexOf(im);
+      if (idx >= 0) pending.splice(idx, 1);
+      if (io) io.unobserve(im);
+      var src = (wide && im.getAttribute('data-wide')) || im.getAttribute('data-src');
+      if (!src) { detach(); return; }
+      im.removeAttribute('data-src');
+      var tries = 0, timer = 0;
+      function retryNow() {
+        if (timer) { clearTimeout(timer); timer = 0; }
+        tries = 0;
+        im.setAttribute('data-lazy-retry', '1');
+        im.removeAttribute('src');
+        timer = setTimeout(function () { timer = 0; im.src = src; }, 0);
+      }
+      im.addEventListener('load', function () {
+        if (timer) { clearTimeout(timer); timer = 0; }
+        im.removeAttribute('data-lazy-retry');
+        var fi = failed.indexOf(retryNow);
+        if (fi >= 0) failed.splice(fi, 1);
+      });
+      im.addEventListener('error', function () {
+        if (timer) { clearTimeout(timer); timer = 0; }
+        if (tries < delays.length) {
+          im.setAttribute('data-lazy-retry', '1');
+          im.removeAttribute('src');
+          timer = setTimeout(function () { timer = 0; im.src = src; }, delays[tries++]);
+        } else {
+          im.removeAttribute('data-lazy-retry');
+          if (failed.indexOf(retryNow) < 0) failed.push(retryNow);
+        }
+      });
+      im.src = src;
+      detach();
+    }
+    function check() {
+      raf = 0;
+      if (!pending.length) { detach(); return; }
+      var vh = G.innerHeight || D.documentElement.clientHeight || 800;
+      var pad = 250 * (G.kubeloZoom || 1);
+      for (var i = pending.length - 1; i >= 0; i--) {
+        var im = pending[i], r = im.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && r.top <= vh + pad && r.bottom >= -pad) start(im);
+      }
+    }
+    function onScroll() { if (!raf && pending.length) raf = requestAnimationFrame(check); }
+    kit.lazy.check = check;
     var all = [].slice.call(D.querySelectorAll('img[data-src]'));
-    if (!G.IntersectionObserver) { all.forEach(set); return; }
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { set(e.target); io.unobserve(e.target); } }); }, { rootMargin: margin('250px') });
+    if (!G.IntersectionObserver) { all.forEach(start); return; }
+    pending = all.slice();
+    io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) start(e.target); }); }, { rootMargin: margin('250px') });
     all.forEach(function (im) { io.observe(im); });
+    G.addEventListener('scroll', onScroll, { passive: true });
+    G.addEventListener('resize', check, { passive: true });
+    G.addEventListener('hashchange', check, { passive: true });
+    G.addEventListener('online', function () { failed.splice(0).forEach(function (fn) { fn(); }); });
   };
   // ---------- small maths ----------
   var clamp01 = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
@@ -140,9 +201,21 @@
    */
   var SOFT_S = 200;
   function softDpr(S) { return Math.min(2, Math.max(1, SOFT_S / Math.max(1, S))); }
+  /**
+   * Vernet for trege telefoner: bildene telles i bolker på 30, og den første bolken (lasting og oppstart) teller ikke. Er snittet i en senere bolk over 22 ms, tegnes
+   * alle kubene med 2 resten av besøket, og aldri høyere igjen, så skarpheten ikke hopper fram og tilbake. fms over brukes ikke her: den hopper over bilder på 40 ms og mer.
+   */
+  Cube.prototype.pace = function (gap) {
+    if (this.reduced || kit.dprMax <= 2 || !(gap > 2.5)) return;
+    this.paceN = (this.paceN || 0) + 1; this.paceMs = (this.paceMs || 0) + Math.min(gap, 40);
+    if (this.paceN % 30) return;
+    if (this.paceN > 30 && this.paceMs / 30 > 22) kit.dprMax = 2;
+    this.paceMs = 0;
+  };
   Cube.prototype.frame = function (now) {
     this.raf = 0;
     var gap = this.last ? now - this.last : 0; if (gap > 2.5 && gap < 40) this.fms = this.fms ? this.fms * 0.9 + gap * 0.1 : gap;
+    this.pace(gap);
     var dt = Math.min(0.05, Math.max(0, (now - (this.last || now)) / 1000)); this.last = now;
     var L = this.layFn ? this.measure() : (this.lay || this.measure()); if (!L || !(L.S > 1)) return;
     if (this.auto) this.autoStep(now);
@@ -168,7 +241,7 @@
     if (this.pitchBias) scene.pitch += this.pitchBias;
     scene.look = this.look;
     if (this.cele === null && this.turn && this.beat === 'hero') scene.cubeTurn = this.turn;
-    var dpr = Math.min(G.devicePixelRatio || 1, kit.dprCap || (this.R.software ? softDpr(L.S) : 2), kit.dprCap || (L.W > 900 ? 1.5 : 2));
+    var dpr = Math.min(G.devicePixelRatio || 1, kit.dprCap || (this.R.software ? softDpr(L.S) : kit.dprMax), kit.dprCap || (L.W > 900 ? 1.5 : 3.2));
     this.R.draw({ W: L.W, H: L.H, dpr: dpr, cubes: [{ scene: scene, cx: L.cx, cy: L.cy, S: L.S }] });
     this.drawn = { scene: scene, lay: L };
     if (!this.live) { this.live = true; this.box.classList.add('live'); }

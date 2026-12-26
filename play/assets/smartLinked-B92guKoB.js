@@ -1,0 +1,1 @@
+import{n as e}from"./react-CFYXFdqO.js";var t=e(()=>({linked:!1,play:null,ready:null,ranked:null,path:null,connect:null,wanted:!1,choose:null,roundSmart:!1}));export{t};

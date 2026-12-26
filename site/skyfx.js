@@ -99,7 +99,8 @@
     }
 
     function resize() {
-      var dpr = Math.min(G.devicePixelRatio || 1, 1.5);
+      // Nordlyset er mykt, så høyst 1,3 millioner punkter er nok: ellers bruker det 70 til 90 % av skjermkortet på en bred skjerm (målt på 3440 × 1440, Wing 26.12).
+      var dpr = Math.min(G.devicePixelRatio || 1, 1.5, Math.sqrt(1.3e6 / Math.max(1, G.innerWidth * G.innerHeight)));
       var w = Math.max(2, Math.round(G.innerWidth * dpr));
       var h = Math.max(2, Math.round(G.innerHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) {
@@ -135,11 +136,42 @@
     };
   }
 
-  // ---------- 2. KANTEN MOT HAV, SKYER OG JORD ----------
+  // ---------- 2. DET STORE HIMMELBILDET ----------
+  // Hver himmel finnes i 1376 × 768 og i 3840 × 2143 (-l). Det store trengs når bildet tegnes over mer enn 2000 av skjermens piksler: på forsiden dekker det laget
+  // (.atmo, 108 % av vinduet) og er forstørret 1,07 ganger, i alt 1,156. 1280 × 720 og 1440 × 900 med tetthet 1 får det lille. Telefoner får alltid det lille, også
+  // når de ligger (lavere enn 500 px) og i «Side for datamaskiner» (grov peker, stående).
+  function needsLarge() {
+    var net = G.navigator && G.navigator.connection;
+    if (net && net.saveData) return false;
+    if (!G.matchMedia || !G.matchMedia('(min-width: 900px) and (min-height: 500px) and (pointer: fine), (min-width: 900px) and (min-height: 500px) and (min-aspect-ratio: 1/1)').matches) return false;
+    return Math.max(G.innerWidth, G.innerHeight * 1376 / 768) * 1.156 * (G.devicePixelRatio || 1) > 2000;
+  }
+  // Fila skjermen trenger for himmelen src. Utsnittet for telefonen (-custom-p) har ikke noe stort bilde.
+  function skyFile(src) { return needsLarge() ? src.replace(/-custom\.webp$/, '-custom-l.webp') : src; }
+  // Himmelen øverst på siden: det lille bildet står til siden er lastet og det store er lest ferdig. Feiler det store, blir det lille stående.
+  function sharpen(im) {
+    if (!im) return;
+    function swap() {
+      var small = im.currentSrc || im.src, large = skyFile(small), pre = new Image();
+      if (large === small || !pre.decode) return;
+      pre.src = large;
+      pre.decode().then(function () {
+        im.decoding = 'sync'; // bildet er alt lest, så det nye står i den samme ruta som det lille går ut
+        var pic = im.parentNode;
+        if (pic && pic.nodeName === 'PICTURE') pic.querySelector('source').srcset = large;
+        else im.src = large;
+      }).catch(function () {});
+    }
+    if (document.readyState === 'complete') swap();
+    else G.addEventListener('load', swap);
+  }
+
+  // ---------- 3. KANTEN MOT HAV, SKYER OG JORD ----------
   // Stjernene tegnes bare på himmelen over kanten i bildet bak (Tore 06.12: stjerner over skyene «ser jo veldig urealistisk ut»; Wing W2: også foran jorda).
   // Kanten i hvert himmelbilde, som brøkdel av bildets høyde (0 er øverst), i like steg fra venstre kant (første tall) til høyre (siste). Ett tall: kanten er rett.
   // Målt i pikslene: den første raden ovenfra der lysstyrken (median over 9 px sideveis, så stjernene i fotoet er borte) faller brått (havet og skyene under den lyse
   // himmelen ved horisonten) eller stiger over mørket (glorien over jorda). Hvert punkt er det høyeste innenfor ± 1/64 av bredden, rundet oppover i bildet.
+  // Det store bildet (-l) har den samme kanten som det lille.
   // Havet og skyene er rette, så hele linja har kantens høyeste punkt. Byttes et bilde, må kanten måles på nytt: e2e landing-stjerner finner det.
   var GROUND = {
     'sky-horizon-custom.webp': { w: 1376, h: 768, y: [0.614] },
@@ -152,6 +184,9 @@
   // Den lyse stripa under kanten (gløden over jorda og soloppgangen), som brøkdel av bildets høyde: fra kanten og så langt ned som lysstyrken er over en femdel av toppen
   // (målt midt i bildet 06.12: jorda 0,638–0,712, soloppgangen 0,710–0,790). Hav og skyer har ingen stripe. Tekst skal ikke stå på den (K7, 06.12).
   var STRIPE = { 'sky-zenith-custom.webp': 0.075, 'sky-sunrise-custom.webp': 0.085 };
+
+  // Navnet i GROUND og STRIPE for en fil: uten mappe, og uten -l for det store bildet.
+  function nameOf(src) { return src.slice(src.lastIndexOf('/') + 1).split('?')[0].replace('-l.webp', '.webp'); }
 
   // Kanten der bildene står nå: y i vinduet for hver EDGE_STEP px, den høyeste av bildene som synes. Leser utlegget (getBoundingClientRect med transform,
   // object-fit: cover og object-position), så den følger størrelsen, parallaksen og overgangene. Uten bilde med bakke: Infinity (bare himmel).
@@ -170,7 +205,7 @@
         }
       }
       src = src || im.getAttribute('src') || im.getAttribute('data-sky-src') || '';
-      return src.slice(src.lastIndexOf('/') + 1).split('?')[0];
+      return nameOf(src);
     }
     // Et lag på forsiden synes når det er på, eller mens det toner ut (redusert bevegelse: bare laget som er på, for der tegnes stjernene bare én gang).
     function shown(im) {
@@ -222,7 +257,7 @@
    * stripa under kanten i px (0 for hav og skyer). Uten bakke i bildet: at(x) er Infinity. Brukes av 404 for å holde teksten unna stripa (K7, 06.12).
    */
   function groundOf(im) {
-    var p = GROUND[(im.currentSrc || im.getAttribute('src') || '').split('/').pop().split('?')[0]];
+    var name = nameOf(im.currentSrc || im.getAttribute('src') || ''), p = GROUND[name];
     var r = im.getBoundingClientRect();
     if (!p || r.width < 1 || r.height < 1) return { at: function () { return Infinity; }, stripe: 0 };
     var s = Math.max(r.width / p.w, r.height / p.h), dw = p.w * s, dh = p.h * s;
@@ -230,7 +265,7 @@
     var k = r.width / Math.max(1, im.offsetWidth);
     var f = function (v, free) { return /%$/.test(v) ? free * parseFloat(v) / 100 : /px$/.test(v) ? parseFloat(v) * k : free * 0.5; };
     var ox = r.left + f(pos[0], r.width - dw), oy = r.top + f(pos[1] || '50%', r.height - dh);
-    var stripe = (STRIPE[(im.currentSrc || im.getAttribute('src') || '').split('/').pop().split('?')[0]] || 0) * dh;
+    var stripe = (STRIPE[name] || 0) * dh;
     return {
       at: function (x) {
         var u = Math.min(1, Math.max(0, (x - ox) / dw)), ys = p.y;
@@ -242,9 +277,10 @@
     };
   }
 
-  // ---------- 3. NATIVE-RETINA MULTI-TEMPERATURE STARFIELD + RARE SHOOTING STAR ----------
+  // ---------- 4. NATIVE-RETINA MULTI-TEMPERATURE STARFIELD + RARE SHOOTING STAR ----------
   function initStars(canvas, reduced) {
     if (!canvas) return { setMode: function () {} };
+    sharpen(canvas.parentNode.querySelector('img[src]'));
     var ctx = canvas.getContext('2d');
     if (!ctx) return { setMode: function () {} };
     var ground = initGround(canvas.parentNode, reduced);
@@ -255,11 +291,13 @@
     var stars = [];
     for (var i = 0; i < 155; i++) {
       var yBias = Math.pow(rand(), 1.35) * 0.84; // naturally denser higher up in the sky
+      var x = rand(), m = Math.pow(rand(), 2.6);
       stars.push({
-        x: rand(),
+        x: x,
         y: yBias,
-        r: 0.45 + Math.pow(rand(), 2.6) * 1.25,
-        a: 0.25 + rand() * 0.65,
+        // Lyset følger størrelsen: mange små og svake, få store og sterke. En stor og svak prikk ser ut som støv på en tett skjerm.
+        r: 0.45 + m * 0.95,
+        a: 0.3 + m * 0.5 + rand() * 0.15,
         spd: 0.45 + rand() * 1.4,
         ph: rand() * Math.PI * 2,
         c: palette[Math.floor(rand() * palette.length)],
@@ -267,12 +305,13 @@
       });
     }
 
-    var W = 1, H = 1, dpr = 1, targetDensity = 0.42, density = 0.42, allowMeteor = false;
+    var W = 1, H = 1, dpr = 1, fin = 1, targetDensity = 0.42, density = 0.42, allowMeteor = false;
     var meteor = null, nextMeteorAt = performance.now() + 5200;
     var raf = 0, hidden = false;
 
     function resize() {
-      dpr = Math.min(G.devicePixelRatio || 1, 2);
+      dpr = Math.min(G.devicePixelRatio || 1, 3.2);
+      fin = Math.sqrt(Math.min(3.2, Math.max(1, G.devicePixelRatio || 1))); // på en tett skjerm er prikkene mindre og klarere; på en skjerm med tetthet 1 er det ingen forskjell
       W = Math.max(1, G.innerWidth);
       H = Math.max(1, G.innerHeight);
       canvas.width = Math.round(W * dpr);
@@ -301,16 +340,16 @@
       for (var i = 0; i < stars.length; i++) {
         var s = stars[i];
         var tw = reduced ? 0.85 : (0.62 + 0.38 * Math.sin(t * s.spd + s.ph));
-        var alpha = s.a * tw * density;
+        var r = s.r / fin, alpha = Math.min(1, s.a * tw * density * fin);
         var sy = s.y * H - scrollFrac * 34 * s.depth;
         if (sy < -4 || sy > H + 4) continue;
-        var room = ground.at(s.x * W) - GAP - s.r - sy;
+        var room = ground.at(s.x * W) - GAP - r - sy;
         if (room <= 0) continue;
         if (room < band) alpha *= room / band;
         if (alpha < 0.025) continue;
         ctx.fillStyle = 'rgba(' + s.c + ',' + alpha.toFixed(3) + ')';
         ctx.beginPath();
-        ctx.arc(s.x * W, sy, s.r, 0, 6.2832);
+        ctx.arc(s.x * W, sy, r, 0, 6.2832);
         ctx.fill();
       }
 
@@ -370,5 +409,5 @@
     };
   }
 
-  G.KubeloSkyFX = { initAurora: initAurora, initStars: initStars, groundOf: groundOf };
+  G.KubeloSkyFX = { initAurora: initAurora, initStars: initStars, groundOf: groundOf, skyFile: skyFile };
 })(window);

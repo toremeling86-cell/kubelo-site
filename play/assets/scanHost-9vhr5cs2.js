@@ -1,0 +1,1 @@
+import{n as e}from"./react-CFYXFdqO.js";var t=e(e=>({open:!1,request:()=>e({open:!0}),close:()=>e({open:!1})}));export{t};

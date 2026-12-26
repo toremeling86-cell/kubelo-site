@@ -134,12 +134,12 @@ h1.kb-tittel{
 .kb-toc-list{list-style:none;margin:0;padding:0}
 .kb-toc-list li{border-bottom:1px solid var(--hair-soft)}
 .kb-toc-list a{
-  display:grid;grid-template-columns:24px minmax(0, 1fr);gap:8px;padding:7px 0;
+  display:grid;grid-template-columns:minmax(24px, auto) minmax(0, 1fr);gap:8px;padding:7px 0;
   font-size:0.8125rem;line-height:1.35;font-weight:400;color:var(--soft);text-decoration:none;
   transition:color 0.18s ease;
 }
 .kb-toc-list a:hover,.kb-toc-list a.on{color:var(--ink);font-weight:600}
-.kb-toc-nr{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums lining-nums}
+.kb-toc-nr{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
 
 .kb-faktarad{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:22px;margin:0 0 38px}
 /* Faktaene: verdiene brytes jevnt (balance), og de går aldri helt ut til kanten av ruta. */
@@ -555,6 +555,7 @@ html[data-lang="nb"] .kb-tabell td[data-label-nb]::before{content:attr(data-labe
       <nav aria-label="Footer links">
         <a href="./"><span class="l-en">Home</span><span class="l-nb">Forside</span></a>
         <a data-sync-lang href="./privacy.html"><span class="l-en">Privacy</span><span class="l-nb">Personvern</span></a>
+        <a data-sync-lang href="./terms.html"><span class="l-en">Terms of use</span><span class="l-nb">Vilkår for bruk</span></a>
         <a data-sync-lang href="/tester/"><span class="l-en">Become a tester</span><span class="l-nb">Bli tester</span></a>
         <a href="mailto:kontakt@kubelo.app"><span class="l-en">Contact</span><span class="l-nb">Kontakt</span></a>
       </nav>
