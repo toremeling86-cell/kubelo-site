@@ -137,7 +137,7 @@
   }
 
   // ---------- 2. DET STORE HIMMELBILDET ----------
-  // Hver himmel finnes i 1376 × 768 og i 3840 × 2143 (-l). Det store trengs når bildet tegnes over mer enn 2000 av skjermens piksler: på forsiden dekker det laget
+  // Hver himmel finnes i 1376 × 768 og i 3840 × 2143 (-l), som AVIF og som WebP i reserve. Det store trengs når bildet tegnes over mer enn 2000 av skjermens piksler: på forsiden dekker det laget
   // (.atmo, 108 % av vinduet) og er forstørret 1,07 ganger, i alt 1,156. 1280 × 720 og 1440 × 900 med tetthet 1 får det lille. Telefoner får alltid det lille, også
   // når de ligger (lavere enn 500 px) og i «Side for datamaskiner» (grov peker, stående).
   function needsLarge() {
@@ -146,8 +146,8 @@
     if (!G.matchMedia || !G.matchMedia('(min-width: 900px) and (min-height: 500px) and (pointer: fine), (min-width: 900px) and (min-height: 500px) and (min-aspect-ratio: 1/1)').matches) return false;
     return Math.max(G.innerWidth, G.innerHeight * 1376 / 768) * 1.156 * (G.devicePixelRatio || 1) > 2000;
   }
-  // Fila skjermen trenger for himmelen src. Utsnittet for telefonen (-custom-p) har ikke noe stort bilde.
-  function skyFile(src) { return needsLarge() ? src.replace(/-custom\.webp$/, '-custom-l.webp') : src; }
+  // Fila skjermen trenger for himmelen src, i samme filtype. Utsnittet for telefonen (-custom-p) har ikke noe stort bilde.
+  function skyFile(src) { return needsLarge() ? src.replace(/-custom\.(avif|webp)$/, '-custom-l.$1') : src; }
   // Himmelen øverst på siden: det lille bildet står til siden er lastet og det store er lest ferdig. Feiler det store, blir det lille stående.
   function sharpen(im) {
     if (!im) return;
@@ -157,8 +157,9 @@
       pre.src = large;
       pre.decode().then(function () {
         im.decoding = 'sync'; // bildet er alt lest, så det nye står i den samme ruta som det lille går ut
-        var pic = im.parentNode;
-        if (pic && pic.nodeName === 'PICTURE') pic.querySelector('source').srcset = large;
+        // I <picture> byttes kilden nettleseren valgte, ellers bildet selv.
+        var chosen = Array.prototype.filter.call(im.parentNode.querySelectorAll('source'), function (so) { return new URL(so.srcset, document.baseURI).href === small; })[0];
+        if (chosen) chosen.srcset = large;
         else im.src = large;
       }).catch(function () {});
     }
@@ -166,34 +167,47 @@
     else G.addEventListener('load', swap);
   }
 
+  // Sier nettleseren at den kan AVIF, men klarer ikke å lese fila, tas AVIF-kildene bort, og WebP-fila tar over. Feilen kan ha kommet før skriptet.
+  function webpOnError() {
+    Array.prototype.forEach.call(document.querySelectorAll('picture > img'), function (im) {
+      function webp() { Array.prototype.forEach.call(im.parentNode.querySelectorAll('source[type="image/avif"]'), function (so) { so.remove(); }); }
+      if (im.currentSrc && im.complete && !im.naturalWidth) webp();
+      else im.addEventListener('error', webp, { once: true });
+    });
+  }
+
   // ---------- 3. KANTEN MOT HAV, SKYER OG JORD ----------
   // Stjernene tegnes bare på himmelen over kanten i bildet bak (Tore 06.12: stjerner over skyene «ser jo veldig urealistisk ut»; Wing W2: også foran jorda).
   // Kanten i hvert himmelbilde, som brøkdel av bildets høyde (0 er øverst), i like steg fra venstre kant (første tall) til høyre (siste). Ett tall: kanten er rett.
   // Målt i pikslene: den første raden ovenfra der lysstyrken (median over 9 px sideveis, så stjernene i fotoet er borte) faller brått (havet og skyene under den lyse
   // himmelen ved horisonten) eller stiger over mørket (glorien over jorda). Hvert punkt er det høyeste innenfor ± 1/64 av bredden, rundet oppover i bildet.
-  // Det store bildet (-l) har den samme kanten som det lille.
+  // Det store bildet (-l) har den samme kanten som det lille, i begge filtypene. Utsnittet for telefonen (-p) er 462 av de 1376 (fra 494 for skyene og 457 for jorda og
+  // soloppgangen), og havet 354.
   // Havet og skyene er rette, så hele linja har kantens høyeste punkt. Byttes et bilde, må kanten måles på nytt: e2e landing-stjerner finner det.
   var GROUND = {
-    'sky-horizon-custom.webp': { w: 1376, h: 768, y: [0.614] },
-    'sky-horizon-custom-p.webp': { w: 354, h: 768, y: [0.614] },
-    'sky-summit-custom.webp': { w: 1376, h: 768, y: [0.596] },
-    'sky-zenith-custom.webp': { w: 1376, h: 768, y: [0.815, 0.790, 0.766, 0.747, 0.730, 0.713, 0.699, 0.686, 0.677, 0.666, 0.658, 0.651, 0.645, 0.641, 0.639, 0.636, 0.636, 0.636, 0.638, 0.639, 0.645, 0.651, 0.657, 0.665, 0.677, 0.686, 0.699, 0.713, 0.729, 0.747, 0.768, 0.790, 0.816] },
-    'sky-sunrise-custom.webp': { w: 1376, h: 768, y: [0.835, 0.820, 0.804, 0.791, 0.779, 0.768, 0.756, 0.748, 0.739, 0.731, 0.726, 0.720, 0.716, 0.712, 0.710, 0.710, 0.709, 0.709, 0.710, 0.713, 0.717, 0.721, 0.726, 0.733, 0.739, 0.748, 0.757, 0.770, 0.782, 0.794, 0.807, 0.822, 0.839] }
+    'sky-horizon-custom': { w: 1376, h: 768, y: [0.614] },
+    'sky-horizon-custom-p': { w: 354, h: 768, y: [0.614] },
+    'sky-summit-custom': { w: 1376, h: 768, y: [0.596] },
+    'sky-summit-custom-p': { w: 462, h: 768, y: [0.596] },
+    'sky-zenith-custom-p': { w: 462, h: 768, y: [0.653, 0.647, 0.643, 0.640, 0.638, 0.636, 0.636, 0.636, 0.637, 0.638, 0.642, 0.647, 0.653] },
+    'sky-sunrise-custom-p': { w: 462, h: 768, y: [0.722, 0.717, 0.714, 0.711, 0.710, 0.709, 0.709, 0.709, 0.709, 0.712, 0.715, 0.718, 0.722] },
+    'sky-zenith-custom': { w: 1376, h: 768, y: [0.815, 0.790, 0.766, 0.747, 0.730, 0.713, 0.699, 0.686, 0.677, 0.666, 0.658, 0.651, 0.645, 0.641, 0.639, 0.636, 0.636, 0.636, 0.638, 0.639, 0.645, 0.651, 0.657, 0.665, 0.677, 0.686, 0.699, 0.713, 0.729, 0.747, 0.768, 0.790, 0.816] },
+    'sky-sunrise-custom': { w: 1376, h: 768, y: [0.835, 0.820, 0.804, 0.791, 0.779, 0.768, 0.756, 0.748, 0.739, 0.731, 0.726, 0.720, 0.716, 0.712, 0.710, 0.710, 0.709, 0.709, 0.710, 0.713, 0.717, 0.721, 0.726, 0.733, 0.739, 0.748, 0.757, 0.770, 0.782, 0.794, 0.807, 0.822, 0.839] }
   };
   var EDGE_STEP = 8; // kanten regnes ut for hver 8. CSS-piksel i bredden
   // Den lyse stripa under kanten (gløden over jorda og soloppgangen), som brøkdel av bildets høyde: fra kanten og så langt ned som lysstyrken er over en femdel av toppen
   // (målt midt i bildet 06.12: jorda 0,638–0,712, soloppgangen 0,710–0,790). Hav og skyer har ingen stripe. Tekst skal ikke stå på den (K7, 06.12).
-  var STRIPE = { 'sky-zenith-custom.webp': 0.075, 'sky-sunrise-custom.webp': 0.085 };
+  var STRIPE = { 'sky-zenith-custom': 0.075, 'sky-zenith-custom-p': 0.075, 'sky-sunrise-custom': 0.085, 'sky-sunrise-custom-p': 0.085 };
 
-  // Navnet i GROUND og STRIPE for en fil: uten mappe, og uten -l for det store bildet.
-  function nameOf(src) { return src.slice(src.lastIndexOf('/') + 1).split('?')[0].replace('-l.webp', '.webp'); }
+  // Navnet i GROUND og STRIPE for en fil: uten mappe og filtype, og uten -l for det store bildet.
+  function nameOf(src) { return src.slice(src.lastIndexOf('/') + 1).split('?')[0].replace(/(-l)?\.(avif|webp)$/, ''); }
 
   // Kanten der bildene står nå: y i vinduet for hver EDGE_STEP px, den høyeste av bildene som synes. Leser utlegget (getBoundingClientRect med transform,
   // object-fit: cover og object-position), så den følger størrelsen, parallaksen og overgangene. Uten bilde med bakke: Infinity (bare himmel).
   function initGround(stage, reduced) {
     var imgs = stage && stage.querySelectorAll ? Array.prototype.slice.call(stage.querySelectorAll('img')) : [];
     var edge = new Float32Array(0);
-    // Fila bildet viser eller skal vise: <picture> velger etter media, og et bilde som ikke er hentet ennå, har stien i data-sky-src.
+    // Fila bildet viser eller skal vise: <picture> velger etter media, og et bilde som ikke er hentet ennå, har stien i data-sky-src (kildene i data-sky-srcset). Filtypen betyr ikke noe her.
     function fileOf(im) {
       var src = im.currentSrc;
       var pic = im.parentNode;
@@ -201,7 +215,7 @@
         var sources = pic.querySelectorAll('source');
         for (var i = 0; i < sources.length && !src; i++) {
           var media = sources[i].getAttribute('media');
-          if (!media || (G.matchMedia && G.matchMedia(media).matches)) src = (sources[i].getAttribute('srcset') || '').split(/[\s,]/)[0];
+          if (!media || (G.matchMedia && G.matchMedia(media).matches)) src = (sources[i].getAttribute('srcset') || sources[i].getAttribute('data-sky-srcset') || '').split(/[\s,]/)[0];
         }
       }
       src = src || im.getAttribute('src') || im.getAttribute('data-sky-src') || '';
@@ -254,10 +268,10 @@
 
   /**
    * Kanten og stripa i ett himmelbilde (et <img> med object-fit: cover), slik bildet står nå: at(x) er kantens y i vinduet ved x, og stripe er høyden på den lyse
-   * stripa under kanten i px (0 for hav og skyer). Uten bakke i bildet: at(x) er Infinity. Brukes av 404 for å holde teksten unna stripa (K7, 06.12).
+   * stripa under kanten i px (0 for hav og skyer). Uten bakke i bildet: at(x) er Infinity. Brukes av 404 (K7, 06.12) og av ligaene på forsiden (27.12) for å holde teksten unna stripa.
    */
   function groundOf(im) {
-    var name = nameOf(im.currentSrc || im.getAttribute('src') || ''), p = GROUND[name];
+    var name = nameOf(im.currentSrc || im.getAttribute('src') || im.getAttribute('data-sky-src') || ''), p = GROUND[name];
     var r = im.getBoundingClientRect();
     if (!p || r.width < 1 || r.height < 1) return { at: function () { return Infinity; }, stripe: 0 };
     var s = Math.max(r.width / p.w, r.height / p.h), dw = p.w * s, dh = p.h * s;
@@ -279,6 +293,7 @@
 
   // ---------- 4. NATIVE-RETINA MULTI-TEMPERATURE STARFIELD + RARE SHOOTING STAR ----------
   function initStars(canvas, reduced) {
+    webpOnError();
     if (!canvas) return { setMode: function () {} };
     sharpen(canvas.parentNode.querySelector('img[src]'));
     var ctx = canvas.getContext('2d');

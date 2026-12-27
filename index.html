@@ -176,11 +176,19 @@ svg.ic{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stro
   background:radial-gradient(90% 70% at 50% 10%, #08102c 0%, #020614 68%, #020510 100%);
 }
 .atmo-earth{
-  background:#020510;
+  background:#010206; /* the picture's own black, so its top edge never shows when --earth-y moves it down */
 }
 .atmo-earth img{
   width:100%;height:100%;object-fit:cover;object-position:50% 100%;
   opacity:0.99;filter:brightness(1.05) saturate(1.04);
+}
+/* The Earth stands lower in the leagues than in Hall of Fame (placeEarth), and glides between the two as the skies fade: same time, same curve. The parallax is on the
+   picture inside, so it never lags. */
+.atmo-earth picture{
+  display:block;width:100%;height:100%;
+  transform:translate3d(0, var(--earth-y, 0px), 0);
+  transition:transform 0.95s var(--ease);
+  will-change:transform;
 }
 .atmo-earth::after{
   content:'';position:absolute;inset:0;
@@ -628,6 +636,9 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
   font-size:12px;color:var(--soft);background:#07122b url(site/sky/sky-golden-p.webp) center/cover no-repeat;transition:opacity 0.35s ease;pointer-events:none;
 }
+/* AVIF går bare til Chromium, den eneste motoren vi har sett tegne himlene (10 bits med filmkorn; Wing 27.12). Safari og Firefox kjenner ikke begge spørringene, og får WebP med en gang.
+   Den samme regelen står i <source media> på forsiden, 404 og testersiden. */
+@media (device-posture) and (prefers-reduced-transparency: no-preference){.hero-live-loader{background-image:url(site/sky/sky-golden-p.avif)}}
 .hero-live-loader.done{opacity:0}
 /* Kubelo er åpen i en annen fane som ikke kan ta den nye versjonen i bruk nå (Mia 06.12): to linjer i stedet for «Opening Kubelo…», uten spinner. */
 .hero-live-annen{margin:0;padding:0 18px;display:flex;flex-direction:column;gap:4px;text-align:center;font-size:13px;line-height:18px;color:var(--ink)}
@@ -870,6 +881,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   align-items:center;
   gap:clamp(32px, 6vw / var(--kz,1), 88px);
 }
+.leagues-sec .eyebrow{color:#c6ccda}
 .ladder-wrap{
   position:relative;
   --rail-accent:#f5f3ee;
@@ -899,7 +911,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   position:relative;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;
   padding:8px 16px 8px 12px;border-radius:14px;text-align:left;width:100%;
   border:1px solid transparent;
-  color:rgba(245,243,238,0.38);
+  color:rgba(245,243,238,0.55);
   transition:color 0.35s var(--ease), background 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
 }
 .ladder-item::before{
@@ -915,7 +927,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   transition:transform 0.35s var(--ease);
 }
 .ladder-item .lg-req{
-  font-size:0.9rem;font-weight:500;color:rgba(224,229,240,0.56);
+  font-size:0.9rem;font-weight:500;color:#edeef2;
   text-shadow:0 1px 12px rgba(2,8,20,0.88);
   transition:color 0.35s ease;
 }
@@ -927,7 +939,6 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   background:rgba(245,243,238,0.88);border-color:rgba(245,243,238,0.95);
   box-shadow:0 0 8px rgba(245,243,238,0.45);
 }
-.ladder-item.passed .lg-req{color:rgba(217,221,232,0.56)}
 .ladder-item.active{
   color:var(--ink);
   background:rgba(245,243,238,0.07);
@@ -940,11 +951,11 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   background:var(--rail-accent);border-color:var(--rail-accent);
   box-shadow:0 0 0 5px rgba(245,243,238,0.16), 0 0 22px var(--rail-glow);
 }
-.ladder-item.active .lg-req{color:var(--soft)}
+.ladder-item.active .lg-req{color:var(--ink)}
 .ladder-item:hover:not(.active){color:rgba(245,243,238,0.78)}
 .ladder-note{
   margin:14px 0 0 42px;
-  font-size:0.84rem;line-height:1.45;color:rgba(224,229,240,0.66);
+  font-size:0.84rem;line-height:1.45;color:rgba(224,229,240,0.86);
   text-shadow:0 1px 12px rgba(2,8,20,0.88);
 }
 
@@ -961,6 +972,8 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent),linear-gradient(180deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);
   mask-composite:intersect;
 }
+/* På en PC er sløret bak overskriften like svart som himmelen i bildet, så det ikke synes som en firkant der ingen stripe er bak (Wing 27.12). */
+@container kl (min-width: 920px){.hof-grid > .slor::before{background:rgba(1,2,6,0.78)}}
 .hof-sec{
   min-height:calc(94svh / var(--kz,1));
   display:flex;align-items:center;
@@ -1071,7 +1084,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   display:inline-flex;align-items:center;justify-content:center;gap:10px;
   margin:0 auto 22px;font-size:0.84rem;color:var(--muted);
 }
-.finale-hint{margin:0;transition:opacity 0.45s ease}
+.finale-hint{margin:0;color:#a2adc7;transition:opacity 0.45s ease}
 .finale-hint.gone{opacity:0.45}
 /* «Example» er en merkelapp, ikke en knapp (K5, 06.12): små versaler uten kant og uten pille, som etikettene over overskriftene. Knappene ved siden av har kant. */
 .hof-example-tag{
@@ -1212,12 +1225,12 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
 
 <!-- Fixed seamless living Nordic-to-orbital atmosphere (zero-grain WebGL Aurora + Retina starfield) -->
 <div class="sky-stage" id="sky-stage" data-stars="sea" aria-hidden="true">
-  <div class="atmo atmo-sea on" data-atmo="sea"><picture><source media="(min-width: 900px) and (pointer: fine), (min-width: 900px) and (min-aspect-ratio: 1/1)" srcset="site/sky/sky-horizon-custom.webp"><img src="site/sky/sky-horizon-custom-p.webp" alt=""></picture></div>
-  <div class="atmo atmo-clouds" data-atmo="clouds"><img data-sky-src="site/sky/sky-summit-custom.webp" alt=""></div>
-  <div class="atmo atmo-aurora" data-atmo="aurora"><img data-sky-src="site/sky/sky-summit-custom.webp" alt=""><canvas class="aurora-gl" id="aurora-gl"></canvas></div>
+  <div class="atmo atmo-sea on" data-atmo="sea"><picture><source media="(min-width: 900px) and (pointer: fine) and (device-posture) and (prefers-reduced-transparency: no-preference), (min-width: 900px) and (min-aspect-ratio: 1/1) and (device-posture) and (prefers-reduced-transparency: no-preference)" type="image/avif" srcset="site/sky/sky-horizon-custom.avif"><source media="(min-width: 900px) and (pointer: fine), (min-width: 900px) and (min-aspect-ratio: 1/1)" srcset="site/sky/sky-horizon-custom.webp"><source media="(device-posture) and (prefers-reduced-transparency: no-preference)" type="image/avif" srcset="site/sky/sky-horizon-custom-p.avif"><img src="site/sky/sky-horizon-custom-p.webp" alt=""></picture></div>
+  <div class="atmo atmo-clouds" data-atmo="clouds"><picture><source media="(max-aspect-ratio: 3/5) and (device-posture) and (prefers-reduced-transparency: no-preference)" type="image/avif" data-sky-srcset="site/sky/sky-summit-custom-p.avif"><source media="(max-aspect-ratio: 3/5)" data-sky-srcset="site/sky/sky-summit-custom-p.webp"><source media="(device-posture) and (prefers-reduced-transparency: no-preference)" type="image/avif" data-sky-srcset="site/sky/sky-summit-custom.avif"><img data-sky-src="site/sky/sky-summit-custom.webp" alt=""></picture></div>
+  <div class="atmo atmo-aurora" data-atmo="aurora"><picture><source media="(max-aspect-ratio: 3/5) and (device-posture) and (prefers-reduced-transparency: no-preference)" type="image/avif" data-sky-srcset="site/sky/sky-summit-custom-p.avif"><source media="(max-aspect-ratio: 3/5)" data-sky-srcset="site/sky/sky-summit-custom-p.webp"><source media="(device-posture) and (prefers-reduced-transparency: no-preference)" type="image/avif" data-sky-srcset="site/sky/sky-summit-custom.avif"><img data-sky-src="site/sky/sky-summit-custom.webp" alt=""></picture><canvas class="aurora-gl" id="aurora-gl"></canvas></div>
   <div class="atmo atmo-space" data-atmo="space"></div>
-  <div class="atmo atmo-earth" data-atmo="earth"><img data-sky-src="site/sky/sky-zenith-custom.webp" alt=""></div>
-  <div class="atmo atmo-rise" data-atmo="rise"><img data-sky-src="site/sky/sky-sunrise-custom.webp" alt=""></div>
+  <div class="atmo atmo-earth" data-atmo="earth"><picture><source media="(max-aspect-ratio: 3/5) and (device-posture) and (prefers-reduced-transparency: no-preference)" type="image/avif" data-sky-srcset="site/sky/sky-zenith-custom-p.avif"><source media="(max-aspect-ratio: 3/5)" data-sky-srcset="site/sky/sky-zenith-custom-p.webp"><source media="(device-posture) and (prefers-reduced-transparency: no-preference)" type="image/avif" data-sky-srcset="site/sky/sky-zenith-custom.avif"><img data-sky-src="site/sky/sky-zenith-custom.webp" alt=""></picture></div>
+  <div class="atmo atmo-rise" data-atmo="rise"><picture><source media="(max-aspect-ratio: 3/5) and (device-posture) and (prefers-reduced-transparency: no-preference)" type="image/avif" data-sky-srcset="site/sky/sky-sunrise-custom-p.avif"><source media="(max-aspect-ratio: 3/5)" data-sky-srcset="site/sky/sky-sunrise-custom-p.webp"><source media="(device-posture) and (prefers-reduced-transparency: no-preference)" type="image/avif" data-sky-srcset="site/sky/sky-sunrise-custom.avif"><img data-sky-src="site/sky/sky-sunrise-custom.webp" alt=""></picture></div>
   <canvas class="stars-canvas" id="stars-canvas"></canvas>
 </div>
 
@@ -1287,7 +1300,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
               <span class="sb-icons"><svg viewBox="0 0 28 12" style="width:26px;height:11px"><use href="#i-sb-sig"/></svg></span>
             </div>
             <div class="app-home" id="app-home">
-              <img class="app-home-bg" src="site/sky/sky-golden-p.webp" alt="">
+              <picture><source media="(device-posture) and (prefers-reduced-transparency: no-preference)" type="image/avif" srcset="site/sky/sky-golden-p.avif"><img class="app-home-bg" src="site/sky/sky-golden-p.webp" alt=""></picture>
               <div class="app-home-top">
                 <span class="app-home-wm">KUBELO</span>
                 <div class="app-home-icons">
@@ -1414,7 +1427,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
             <!-- 1: Help -->
             <div class="screen-layer" data-trio-screen="1">
               <div class="help-ui">
-                <img class="help-bg" data-src="site/sky/sky-golden-p.webp" alt="" decoding="async">
+                <picture><source media="(device-posture) and (prefers-reduced-transparency: no-preference)" type="image/avif" srcset="site/sky/sky-golden-p.avif"><img class="help-bg" data-src="site/sky/sky-golden-p.webp" alt="" decoding="async"></picture>
                 <div class="help-top" aria-hidden="true">
                   <svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg>
                   <div class="help-clock"><b id="help-clock-val">0.00</b><small>with Help</small></div>
@@ -1740,9 +1753,15 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   // Only the hero's sky loads with the page. The others come when their part of the page is 250 px away, and at the latest when they are shown.
   function loadSky(name) {
     document.querySelectorAll('.atmo[data-atmo="' + name + '"] img[data-sky-src]').forEach(function (im) {
-      var small = im.getAttribute('data-sky-src'), file = skyFX ? skyFX.skyFile(small) : small;
-      if (file !== small) im.onerror = function () { im.onerror = null; im.src = small; };
-      im.src = file;
+      var small = im.getAttribute('data-sky-src'), fileFor = skyFX ? skyFX.skyFile : String;
+      var sources = im.parentNode.querySelectorAll('source');
+      // Whatever fails (the large file, or an AVIF the browser said it could read), the small WebP takes over.
+      im.onerror = function () { im.onerror = null; sources.forEach(function (so) { so.remove(); }); im.src = small; };
+      sources.forEach(function (so) {
+        so.srcset = fileFor(so.getAttribute('data-sky-srcset'));
+        so.removeAttribute('data-sky-srcset');
+      });
+      im.src = fileFor(small);
       im.removeAttribute('data-sky-src');
     });
   }
@@ -1898,6 +1917,44 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   }
   window.addEventListener('resize', syncLadderRail);
   setTimeout(syncLadderRail, 60);
+
+  // The Earth has two heights on a wide window. In the leagues the text stands still while the sky changes, so the edge is 36 px below the text (as on the 404 page).
+  // In Hall of Fame the bright edge is at 70 % of the height, between the heading and the row under the phone. That is where it falls by itself up to 16:9.
+  var earthLayer = document.querySelector('.atmo-earth'), earthPic = earthLayer.querySelector('picture'), earthImg = earthLayer.querySelector('img');
+  var leaguesStuck = document.querySelector('.leagues-sticky'), earthDown = { leagues: 0, hof: 0 }, earthAt = 'leagues';
+  function moveEarth(at, still) {
+    var y = earthDown[at] + 'px';
+    earthAt = at;
+    if (earthPic.style.getPropertyValue('--earth-y') === y) return;
+    // Out of sight it goes straight to its place. With reduced motion too, as the skies do.
+    var jump = still || kit.reduced || Number(getComputedStyle(earthLayer).opacity) < 0.01;
+    if (jump) earthPic.style.transition = 'none';
+    earthPic.style.setProperty('--earth-y', y);
+    if (jump) { earthPic.getBoundingClientRect(); earthPic.style.transition = ''; }
+    if (kit.reduced) starsFX.setMode(currentSky); // the stars are drawn once per sky there, and they end above the edge
+  }
+  function placeEarth() {
+    if (!skyFX) return;
+    earthDown.leagues = earthDown.hof = 0;
+    if (!narrow()) {
+      // The edge as it is without the move and without the parallax, which lifts the sky by at most 24 px (onScrollHeader).
+      var ground = skyFX.groundOf(earthImg), par = parseFloat(skyStage.style.getPropertyValue('--sky-y')) || 0;
+      var own = earthLayer.getBoundingClientRect().top - earthPic.getBoundingClientRect().top - par, lift = kit.reduced ? 0 : 24;
+      var box = leaguesStuck.getBoundingClientRect(), top = parseFloat(getComputedStyle(leaguesStuck).top) || 0, down = 0;
+      leaguesSec.querySelectorAll('.lead, .ladder-note').forEach(function (el) {
+        var r = el.getBoundingClientRect(), edge = Infinity;
+        for (var x = r.left; x <= r.right; x += 8) edge = Math.min(edge, ground.at(x));
+        if (isFinite(edge)) down = Math.max(down, r.bottom - box.top + top + 36 - (edge + own - lift));
+      });
+      earthDown.leagues = Math.ceil(down);
+      var mid = ground.at(window.innerWidth / 2) + ground.stripe / 2 + own;
+      if (isFinite(mid)) earthDown.hof = Math.max(0, Math.round(window.innerHeight * 0.7 - mid));
+    }
+    moveEarth(earthAt, true);
+  }
+  placeEarth();
+  window.addEventListener('resize', placeEarth);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeEarth);
   leagueItems.forEach(function (btn) {
     btn.addEventListener('click', function () {
       manualLeagueLock = performance.now() + 2500;
@@ -1931,6 +1988,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
     }
     var lr = leaguesSec.getBoundingClientRect();
     if (lr.top < vh * 0.55 && lr.bottom > vh * 0.35) {
+      moveEarth('leagues');
       if (performance.now() > manualLeagueLock) {
         var span = Math.max(1, lr.height - vh * 0.72);
         var p = kit.clamp01((-lr.top + vh * 0.28) / span);
@@ -1941,6 +1999,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
     for (var i = sections.length - 1; i >= 0; i--) {
       var r = sections[i].getBoundingClientRect();
       if (r.top <= mid && r.bottom >= mid * 0.3) {
+        if (sections[i].id === 'hof') moveEarth('hof');
         setSky(sections[i].getAttribute('data-sky'));
         return;
       }
