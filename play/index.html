@@ -91,10 +91,10 @@
             e.textContent = words;
             return into.appendChild(e);
           };
-          add(card, 'p', 'margin:auto 0 12px;font-size:1.25rem;font-weight:600', "Kubelo couldn't start");
+          add(card, 'p', 'margin:auto 0 12px;font-size:1.25rem;font-weight:600', 'Kubelo couldn’t start');
           // I Android-appen er det WebView som oppdateres.
-          var sh = window.KubeloShell, app = sh && (!sh.platform || sh.platform() === 'android');
-          var text = add(card, 'p', 'margin:0 0 24px;max-width:18.75em;opacity:.8', 'Check your connection and try again. If it keeps happening, update ' + (app ? '' : 'your browser.'));
+          var sh = window.KubeloShell, app = sh && (!sh.platform || sh.platform() === 'android'), ios = sh && !app;
+          var text = add(card, 'p', 'margin:0 0 24px;max-width:18.75em;opacity:.8', (ios ? '' : 'Check your connection and try again. ') + 'If it keeps happening, update ' + (app ? '' : ios ? 'Kubelo and your device’s software.' : 'your browser.'));
           if (app) {
             add(text, 'a', 'color:inherit', 'Android System WebView').href = 'https://play.google.com/store/apps/details?id=com.google.android.webview';
             add(text, 'span', '', ' on Google Play.');
@@ -143,26 +143,26 @@
         setTimeout(show, 25000);
       })();
     </script>
-    <script type="module" crossorigin src="/play/assets/index-CosgxwXj.js"></script>
+    <script type="module" crossorigin src="/play/assets/index-CCKUMTeF.js"></script>
     <link rel="modulepreload" crossorigin href="/play/assets/rolldown-runtime-XKyaHtl9.js">
     <link rel="modulepreload" crossorigin href="/play/assets/react-CFYXFdqO.js">
     <link rel="modulepreload" crossorigin href="/play/assets/cube-iSAOp81T.js">
     <link rel="modulepreload" crossorigin href="/play/assets/keys-C0WUKiCO.js">
     <link rel="modulepreload" crossorigin href="/play/assets/wiping-C43ZGAKh.js">
+    <link rel="modulepreload" crossorigin href="/play/assets/shell-CjKhizNc.js">
     <link rel="modulepreload" crossorigin href="/play/assets/preload-helper-6DGb1DyC.js">
-    <link rel="modulepreload" crossorigin href="/play/assets/ChunkBoundary-CFXp1xga.js">
+    <link rel="modulepreload" crossorigin href="/play/assets/ChunkBoundary-DquWW7s0.js">
     <link rel="modulepreload" crossorigin href="/play/assets/core-6Fox2abY.js">
     <link rel="modulepreload" crossorigin href="/play/assets/prefs-CNxIwf7x.js">
-    <link rel="modulepreload" crossorigin href="/play/assets/t-CtQlUIEL.js">
+    <link rel="modulepreload" crossorigin href="/play/assets/t-CDGDz_nG.js">
     <link rel="modulepreload" crossorigin href="/play/assets/debug-e29s2OK3.js">
     <link rel="modulepreload" crossorigin href="/play/assets/migrations-Qg347x8W.js">
     <link rel="modulepreload" crossorigin href="/play/assets/features-D4dUVg3H.js">
     <link rel="modulepreload" crossorigin href="/play/assets/nav-DYoiM6D3.js">
     <link rel="modulepreload" crossorigin href="/play/assets/identity-B8QrPm73.js">
-    <link rel="modulepreload" crossorigin href="/play/assets/shell-B7K56IN6.js">
     <link rel="modulepreload" crossorigin href="/play/assets/notation-CaTfMHiJ.js">
     <link rel="modulepreload" crossorigin href="/play/assets/facelets-CYJmnL7U.js">
-    <link rel="modulepreload" crossorigin href="/play/assets/scrambler-CNUd_oT3.js">
+    <link rel="modulepreload" crossorigin href="/play/assets/scrambler-DXzQqmhx.js">
     <link rel="modulepreload" crossorigin href="/play/assets/moveText-CaCRAv4G.js">
     <link rel="modulepreload" crossorigin href="/play/assets/moveDir-C0Ei3OQ2.js">
     <link rel="modulepreload" crossorigin href="/play/assets/three-D-43MJy7.js">
@@ -177,23 +177,23 @@
     <link rel="modulepreload" crossorigin href="/play/assets/slices-BmaEEM2j.js">
     <link rel="modulepreload" crossorigin href="/play/assets/terrainCache-h8bL-JIo.js">
     <link rel="modulepreload" crossorigin href="/play/assets/lookColors-DPp3Z3Du.js">
-    <link rel="modulepreload" crossorigin href="/play/assets/store-CRDP8KlU.js">
+    <link rel="modulepreload" crossorigin href="/play/assets/store-C7mFfqHM.js">
     <link rel="modulepreload" crossorigin href="/play/assets/duel-CY_OHoYl.js">
     <link rel="modulepreload" crossorigin href="/play/assets/smartLinked-B92guKoB.js">
     <link rel="modulepreload" crossorigin href="/play/assets/store-DoP-5_BL.js">
-    <link rel="modulepreload" crossorigin href="/play/assets/homePose-Dwt0Pxug.js">
+    <link rel="modulepreload" crossorigin href="/play/assets/homePose-CYYG47hT.js">
     <link rel="modulepreload" crossorigin href="/play/assets/tokens-CgVohT2h.js">
     <link rel="modulepreload" crossorigin href="/play/assets/modeTransition-BJMOx1JU.js">
     <link rel="modulepreload" crossorigin href="/play/assets/solves-BdrLfcGR.js">
-    <link rel="modulepreload" crossorigin href="/play/assets/learn-RYCiwlZX.js">
+    <link rel="modulepreload" crossorigin href="/play/assets/learn-92GEurYa.js">
     <link rel="modulepreload" crossorigin href="/play/assets/dom-2FXj3HYi.js">
-    <link rel="modulepreload" crossorigin href="/play/assets/cockpit-CrmIAjWZ.js">
+    <link rel="modulepreload" crossorigin href="/play/assets/cockpit-Wp6bEv2g.js">
     <link rel="modulepreload" crossorigin href="/play/assets/idle-Urq_uY1z.js">
     <link rel="modulepreload" crossorigin href="/play/assets/saved-Bs529oWY.js">
     <link rel="modulepreload" crossorigin href="/play/assets/scanHost-9vhr5cs2.js">
-    <link rel="modulepreload" crossorigin href="/play/assets/reload-DylrODQH.js">
-    <link rel="stylesheet" crossorigin href="/play/assets/cockpit-Do7uNrrw.css">
-    <link rel="stylesheet" crossorigin href="/play/assets/index-ImAxk6r1.css">
+    <link rel="modulepreload" crossorigin href="/play/assets/reload-DpyHYrvi.js">
+    <link rel="stylesheet" crossorigin href="/play/assets/cockpit-D0rlmmNJ.css">
+    <link rel="stylesheet" crossorigin href="/play/assets/index-BgEfhkPb.css">
       <link rel="modulepreload" crossorigin href="/play/assets/stopt-ilJVEjw_.js">
     <link rel="modulepreload" crossorigin href="/play/assets/studioRig-DSd5em_8.js">
   </head>

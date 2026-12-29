@@ -1,1 +1,0 @@
-import{c as e,l as t}from"./solves-BdrLfcGR.js";import{_ as n}from"./index-CosgxwXj.js";function r(r,i){let a=n(i);if(!a)return null;let o=null;for(let i of r){if(i.size!==3||!e(i)||n(i.scramble)!==a)continue;let r=t(i);Number.isFinite(r)&&(o===null||r<o)&&(o=r)}return o}export{r as t};

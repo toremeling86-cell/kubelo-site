@@ -1,1 +1,0 @@
-import{i as e}from"./cube-iSAOp81T.js";import{c as t}from"./prefs-CNxIwf7x.js";import{o as n}from"./scrambler-CNUd_oT3.js";function r(e,n){let r=n===`free`&&t.getState().realCube;e.setRealCube(r),n===`free`?(e.setInputMode(r?`orbitOnly`:`free`),e.resumeTimer()):(e.suspendTimer(),e.lessonActive||e.setInputMode(`home`))}var i=n(e);export{r as n,i as t};

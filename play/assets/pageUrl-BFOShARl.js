@@ -1,0 +1,1 @@
+import{i as e}from"./shell-CjKhizNc.js";var t=t=>(e()?`https://kubelo.app/`:`/play/`)+t;export{t};

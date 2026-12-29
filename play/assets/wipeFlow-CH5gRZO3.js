@@ -1,0 +1,1 @@
+import{n as e}from"./SettingsSheet-B-PpaE9N.js";import{m as t,n}from"./leave-CdBBrvuw.js";async function r(r,i={}){let a=i.wipe??(()=>e()),o=await(i.leave??(e=>i.storage===void 0?n(e):n(e,i.storage)))(i.api===void 0?t():i.api);return!o.ok&&!r?{kind:`board-failed`,reason:o.reason}:{kind:`erased`,result:await a(),onServer:o.ok&&o.wasJoined}}export{r as eraseEverything};
